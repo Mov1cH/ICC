@@ -179,7 +179,7 @@ tailwind.config = { theme: { extend: {
     </section>
 
     <!-- Aperçu -->
-    <section id="colApercu" class="flex-1 h-[85vh] lg:h-auto lg:min-h-0 flex flex-col bg-fog scroll-mt-2">
+    <section id="colApercu" class="shrink-0 lg:shrink lg:flex-1 h-[85vh] lg:h-auto lg:min-h-0 flex flex-col bg-fog scroll-mt-2">
       <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 bg-white/70">
         <span class="inline-flex items-center gap-2 text-sm font-bold text-navy mr-auto">
           <span class="w-2 h-2 rounded-full bg-pine"></span>Aperçu en direct
@@ -604,6 +604,7 @@ tailwind.config = { theme: { extend: {
 
   // ---------- Démarrage ----------
   $('#lienTableau').href = TABLEAU;
+  $('#allerApercu').addEventListener('click', e => { e.preventDefault(); $('#colApercu').scrollIntoView({ behavior: 'smooth' }); });
   if (DEMO) { $('#noteDemo').hidden = false; $('#badgeDemo').hidden = false; }
   if (jeton) demarrer().catch(err => deconnecter(err.message === 'Session expirée' ? 'Session expirée, reconnectez-vous.' : err.message));
 })();

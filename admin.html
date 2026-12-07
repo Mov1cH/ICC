@@ -229,7 +229,7 @@ tailwind.config = { theme: { extend: {
   // Photos d'origine du site (dossier photos/), comme dans index.html
   const IMG = {
     logo:'photos/logo-icc.png', pasteurs:'photos/pasteurs-castanou.jpg',
-    hero:'photos/hero.jpg', culte_dimanche:'photos/culte_dimanche.jpg', ejp_culte:'photos/ejp_culte.jpg',
+    hero:'photos/hero.jpg', hero_mobile:'', culte_dimanche:'photos/culte_dimanche.jpg', ejp_culte:'photos/ejp_culte.jpg',
     fij_reunion:'photos/fij_reunion.jpg', temps_des_hommes:'photos/temps_des_hommes.jpg', familles_impact:'photos/familles_impact.jpg',
     priere_adp:'photos/priere_adp.jpg', evenement1:'photos/evenement1.jpg', evenement2:'photos/evenement2.jpg', evenement3:'photos/evenement3.jpg',
     evenement4:'photos/evenement4.jpg', evenement5:'photos/evenement5.jpg', evenement6:'photos/evenement6.jpg'
@@ -294,7 +294,8 @@ tailwind.config = { theme: { extend: {
     return /^https?:\/\//.test(u) ? u : (u.includes('.') ? 'photos/' + u : '');
   }
   const lienPhoto = cle => { const b = photosBrouillon[cle]; if (b) return b.apercu || b.lien; const p = photos.find(x => x.cle === cle); return p ? p.lien : ''; };
-  const imagePhoto = cle => photoUrl(lienPhoto(cle)) || IMG[cle] || '';
+  // hero_mobile vide : le site recadre la photo « hero » sur téléphone
+  const imagePhoto = cle => photoUrl(lienPhoto(cle)) || IMG[cle] || (cle === 'hero_mobile' ? imagePhoto('hero') : '');
   const imageEv = v => !v.photo ? '' : isEvKey(v.photo) ? imagePhoto(v.photo) : photoUrl(v.photo);
   function parseDate(s) {
     let m = (s || '').match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
@@ -492,33 +493,34 @@ tailwind.config = { theme: { extend: {
   // ---------- Photos du site ----------
   function afficherPhotos() {
     $('#listePhotos').innerHTML = photos.map(p => {
-      const b = photosBrouillon[p.cle], img = imagePhoto(p.cle), perso = !!(b ? (b.apercu || b.lien) : p.lien);
+      const b = photosBrouillon[p.cle], img = imagePhoto(p.cle), perso = !!(b ? (b.apercu || b.lien) : p.lien), mob = p.cle === 'hero_mobile';
       return `<div class="rounded-2xl border ${b ? 'border-gold ring-2 ring-gold/40' : 'border-slate-200'} overflow-hidden bg-white flex flex-col" data-cle="${esc(p.cle)}">
         <button type="button" class="voir relative aspect-[4/3] bg-navy group" aria-label="Voir dans l'aperçu">
           ${img ? `<img src="${esc(img)}" alt="" class="w-full h-full ${p.cle === 'logo' ? 'object-contain p-6' : 'object-cover object-top'}" loading="lazy">` : ''}
           ${b && b.envoi ? '<span class="absolute inset-0 bg-navy/70 text-white flex items-center justify-center"><span class="spin"></span></span>' : ''}
-          <span class="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full ${perso ? 'bg-pine text-white' : 'bg-white/90 text-slate-600'}">${perso ? 'Photo du tableau' : "Photo d'origine"}</span>
+          <span class="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full ${perso ? 'bg-pine text-white' : 'bg-white/90 text-slate-600'}">${perso ? 'Photo du tableau' : mob ? 'Photo ordinateur recadrée' : "Photo d'origine"}</span>
         </button>
         <div class="p-3 flex-1 flex flex-col gap-2">
           <b class="text-sm text-navy leading-snug">${esc(p.emplacement || p.cle)}</b>
           <code class="text-[11px] text-slate-400">${esc(p.cle)}</code>
+          ${mob ? '<p class="text-[11px] text-slate-500 leading-snug">Facultatif : une photo en hauteur (portrait) pour les téléphones, personne au centre.</p>' : ''}
           ${b ? `<div class="flex gap-2 mt-auto">
               <button type="button" class="ok flex-1 min-h-[38px] rounded-full bg-gold hover:bg-goldd text-navy text-xs font-bold disabled:opacity-50" ${b.envoi ? 'disabled' : ''}>Enregistrer</button>
               <button type="button" class="ko min-h-[38px] px-3 rounded-full border border-slate-300 text-xs font-semibold text-navy">Annuler</button></div>`
             : `<div class="flex flex-wrap gap-x-3 gap-y-1 mt-auto text-xs font-semibold">
               <label class="text-pine hover:underline cursor-pointer">Changer<input type="file" accept="image/jpeg,image/png,image/webp" class="fic sr-only"></label>
               <button type="button" class="lien text-pine hover:underline">Lien</button>
-              ${p.lien ? `<button type="button" class="orig text-slate-500 hover:underline">Remettre l'origine</button>` : ''}</div>`}
+              ${p.lien ? `<button type="button" class="orig text-slate-500 hover:underline">${mob ? 'Retirer' : "Remettre l'origine"}</button>` : ''}</div>`}
         </div></div>`;
     }).join('');
     $('#listePhotos').querySelectorAll('[data-cle]').forEach(c => {
       const cle = c.dataset.cle, q = s => c.querySelector(s);
-      q('.voir').onclick = () => envoyerApercu(false, cle);
+      q('.voir').onclick = () => { if (cle === 'hero_mobile') voirTelephone(); envoyerApercu(false, cle); };
       if (q('.fic')) q('.fic').onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
         try {
           const { apercu, promesse } = await envoyerImage(f);
-          const b = photosBrouillon[cle] = { apercu, envoi: true }; afficherPhotos(); envoyerApercu(false, cle);
+          const b = photosBrouillon[cle] = { apercu, envoi: true }; afficherPhotos(); if (cle === 'hero_mobile') voirTelephone(); envoyerApercu(false, cle);
           try { b.lien = await promesse; b.apercu = b.apercu; }
           catch (err) { delete photosBrouillon[cle]; toast("L'image n'a pas pu être envoyée : " + err.message); }
           b.envoi = false; afficherPhotos();
@@ -526,7 +528,7 @@ tailwind.config = { theme: { extend: {
       };
       if (q('.lien')) q('.lien').onclick = async () => {
         const v = await saisirLien(); if (!v) return;
-        photosBrouillon[cle] = { lien: v }; afficherPhotos(); envoyerApercu(false, cle);
+        photosBrouillon[cle] = { lien: v }; afficherPhotos(); if (cle === 'hero_mobile') voirTelephone(); envoyerApercu(false, cle);
       };
       if (q('.orig')) q('.orig').onclick = () => { photosBrouillon[cle] = { lien: '' }; afficherPhotos(); envoyerApercu(false, cle); };
       if (q('.ko')) q('.ko').onclick = () => { delete photosBrouillon[cle]; afficherPhotos(); envoyerApercu(false, cle); };
@@ -577,6 +579,8 @@ tailwind.config = { theme: { extend: {
     const ph = photos.map(p => ({ cle: p.cle, lien: lienPhoto(p.cle) }));
     return { evenements: lignes, photos: ph, focus };
   }
+  // La photo « hero_mobile » ne s'affiche que sur téléphone : on bascule l'aperçu
+  const voirTelephone = () => { const b = document.querySelector('.appareil[data-l="390"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); };
   function envoyerApercu(defiler, focusImg) {
     if (!evenements.length && !photos.length) return;
     attente = { ...donneesApercu(), defiler: !!defiler, focusImg: focusImg || null };

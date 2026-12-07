@@ -46,6 +46,11 @@ tailwind.config = { theme: { extend: {
   .blob.b3 { width:28vw; height:28vw; background:#A9C2B3; top:30%; left:-10vw; opacity:.18; animation: drift1 26s ease-in-out infinite alternate-reverse; }
   @keyframes drift1 { to { transform: translate3d(-6vw, 5vw, 0) scale(1.12); } }
   @keyframes drift2 { to { transform: translate3d(8vw, -6vw, 0) scale(.9); } }
+  /* Hero sur téléphone : photo en haut, recadrée sur l'orateur, fondue dans le bleu nuit */
+  .hero-m { height: 56svh; object-position: 57% 30%; }
+  .hero-m.perso { object-position: 50% 25%; }
+  .hero-m-fondu { height: calc(56svh + 2px); background: linear-gradient(180deg, rgba(11,19,43,.7) 0%, rgba(11,19,43,0) 24%, rgba(11,19,43,0) 50%, rgba(11,19,43,.75) 78%, #0B132B 100%); }
+  @media (max-width: 767px) { #accueil .blob.b1 { opacity: .3; } }
   .grain { background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 3px 3px; }
 
   /* Mot qui défile dans le titre */
@@ -139,15 +144,19 @@ tailwind.config = { theme: { extend: {
 
 <!-- ===== HERO ===== -->
 <section id="accueil" class="relative min-h-[100svh] flex flex-col bg-navy text-white overflow-hidden">
-  <img data-img="hero" alt="" class="photo absolute inset-0 w-full h-full object-cover opacity-60" fetchpriority="high" onerror="this.remove()">
-  <div class="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-forest/50"></div>
+  <!-- Ordinateur / tablette : photo paysage en fond, sous le texte -->
+  <img data-img="hero" alt="" class="photo absolute inset-0 w-full h-full object-cover opacity-60 hidden md:block" fetchpriority="high" onerror="this.remove()">
+  <div class="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-forest/50 hidden md:block"></div>
+  <!-- Téléphone : photo bien visible en haut (photo « hero_mobile » si elle existe, sinon la photo ordinateur recadrée), fondue vers le texte -->
+  <img data-img="hero_mobile" alt="" class="hero-m photo absolute inset-x-0 top-0 w-full object-cover md:hidden">
+  <div class="hero-m-fondu absolute inset-x-0 top-0 md:hidden" aria-hidden="true"></div>
   <div class="blob b1" aria-hidden="true"></div>
   <div class="blob b2" aria-hidden="true"></div>
   <div class="blob b3" aria-hidden="true"></div>
   <div class="absolute inset-0 grain" aria-hidden="true"></div>
   <div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-forest/80 via-forest/30 to-transparent"></div>
 
-  <div class="relative flex-1 max-w-7xl w-full mx-auto px-5 pt-36 pb-16 md:pt-44 grid lg:grid-cols-12 gap-12 items-center">
+  <div class="relative flex-1 max-w-7xl w-full mx-auto px-5 pt-[38svh] pb-16 md:pt-44 grid lg:grid-cols-12 gap-12 items-center">
     <div class="lg:col-span-7">
       <p class="reveal inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur px-4 py-1.5 rounded-full text-sm font-semibold text-sage">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -162,8 +171,8 @@ tailwind.config = { theme: { extend: {
         </span><br>
         au cœur de <span class="whitespace-nowrap">Saint-Étienne.</span>
       </h1>
-      <p class="reveal mt-7 text-lg text-white/80 leading-relaxed max-w-xl" style="--d:160ms">Construire des hommes et des femmes qui inspirent et influencent positivement leur environnement pour la gloire de Dieu et pour l'avancement de l'humanité.</p>
-      <div class="reveal mt-10 flex flex-wrap gap-4" style="--d:240ms">
+      <p class="reveal mt-5 sm:mt-7 text-base sm:text-lg text-white/80 leading-relaxed max-w-xl" style="--d:160ms">Construire des hommes et des femmes qui inspirent et influencent positivement leur environnement pour la gloire de Dieu et pour l'avancement de l'humanité.</p>
+      <div class="reveal mt-8 sm:mt-10 flex flex-wrap gap-4" style="--d:240ms">
         <a href="#premiere-fois" class="shine inline-flex items-center gap-2 bg-gold hover:bg-goldd text-navy font-bold px-8 py-4 rounded-full transition-colors shadow-xl shadow-gold/25">Préparer ma visite
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a href="#horaires" class="inline-flex items-center gap-2 border border-white/40 hover:bg-white hover:text-navy font-semibold px-8 py-4 rounded-full transition-colors">L'agenda de la semaine</a>
@@ -760,7 +769,7 @@ tailwind.config = { theme: { extend: {
   // ==== PHOTOS LOCALES + SECOURS ====
   const IMG = {
     logo:'photos/logo-icc.png', pasteurs:'photos/pasteurs-castanou.jpg',
-    hero:'photos/hero.jpg', culte_dimanche:'photos/culte_dimanche.jpg', ejp_culte:'photos/ejp_culte.jpg',
+    hero:'photos/hero.jpg', hero_mobile:'', culte_dimanche:'photos/culte_dimanche.jpg', ejp_culte:'photos/ejp_culte.jpg',
     fij_reunion:'photos/fij_reunion.jpg', temps_des_hommes:'photos/temps_des_hommes.jpg', familles_impact:'photos/familles_impact.jpg',
     priere_adp:'photos/priere_adp.jpg', evenement1:'photos/evenement1.jpg', evenement2:'photos/evenement2.jpg', evenement3:'photos/evenement3.jpg',
     evenement4:'photos/evenement4.jpg', evenement5:'photos/evenement5.jpg', evenement6:'photos/evenement6.jpg'
@@ -883,6 +892,16 @@ tailwind.config = { theme: { extend: {
     img.onerror = () => { if (FALLBACK[k]) { img.onerror = hide; img.src = FALLBACK[k]; } else hide(); };
     img.src = IMG[k];
   });
+  // Bandeau sur téléphone : photo « hero_mobile » (portrait) si elle est définie, sinon la photo ordinateur recadrée
+  function heroMobile() {
+    const im = document.querySelector('[data-img="hero_mobile"]'); if (!im) return;
+    const perso = !!IMG.hero_mobile;
+    im.onerror = () => { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = FALLBACK.hero; };
+    im.classList.toggle('perso', perso);
+    im.style.visibility = '';
+    im.src = IMG.hero_mobile || IMG.hero;
+  }
+  heroMobile();
 
   document.getElementById('year').textContent = new Date().getFullYear();
   document.querySelectorAll('[data-social]').forEach(a => {
@@ -1279,9 +1298,14 @@ tailwind.config = { theme: { extend: {
   function appliquerPhotos(rows) {
     rows.forEach(o => {
       const key = pick(o, 'cle', 'key'), url = photoUrl(pick(o, 'lien', 'photo', 'url')) || (APERCU ? IMG0[key] : '');
+      // Photo téléphone retirée dans l'aperçu : retour à la photo ordinateur recadrée
+      if (key === 'hero_mobile' && !url) { if (IMG.hero_mobile) { IMG.hero_mobile = ''; heroMobile(); } return; }
       if (!key || !url || !(key in IMG)) return;
       const pre = new Image();
-      pre.onload = () => document.querySelectorAll(`[data-img="${key}"]`).forEach(im => { im.src = url; im.style.visibility = ''; });
+      pre.onload = () => {
+        if (key === 'hero' || key === 'hero_mobile') { if (IMG[key] === url) heroMobile(); if (key === 'hero_mobile') return; }
+        document.querySelectorAll(`[data-img="${key}"]`).forEach(im => { im.src = url; im.style.visibility = ''; });
+      };
       pre.src = url;
       IMG[key] = url;
     });

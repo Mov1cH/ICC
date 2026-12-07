@@ -6,6 +6,17 @@
 <title>ICC Saint-Étienne – Impact Centre Chrétien</title>
 <meta name="description" content="ICC Saint-Étienne : cultes du dimanche, jeunes EJP, Familles d'Impact, temps des hommes et prière. Studios 7, 29 rue Élisée Reclus.">
 <meta name="theme-color" content="#0B132B">
+<link rel="canonical" href="https://icc-saint-etienne.vercel.app/">
+<link rel="icon" type="image/png" href="photos/logo-icc.png">
+<link rel="apple-touch-icon" href="photos/logo-icc.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="ICC Saint-Étienne">
+<meta property="og:title" content="ICC Saint-Étienne – Impact Centre Chrétien">
+<meta property="og:description" content="Cultes du dimanche, jeunes EJP, Familles d'Impact, temps des hommes et prière. Studios 7, 29 rue Élisée Reclus, Saint-Étienne.">
+<meta property="og:url" content="https://icc-saint-etienne.vercel.app/">
+<meta property="og:image" content="https://icc-saint-etienne.vercel.app/photos/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet">
@@ -792,8 +803,8 @@ tailwind.config = { theme: { extend: {
   // =====================================================================
   const SHEET = {
     evenements: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeWBV2vKKYKVcxQv0KnnfVyTS6jpcAN7UOnTJVjal1S3XGoZIlPftPWgjdlqpvawlJ8nU5TnchsCUg/pub?gid=73027509&single=true&output=csv",   // lien CSV de l'onglet « Evenements »
-    photos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeWBV2vKKYKVcxQv0KnnfVyTS6jpcAN7UOnTJVjal1S3XGoZIlPftPWgjdlqpvawlJ8nU5TnchsCUg/pub?gid=311124785&single=true&output=csv",       // lien CSV de l'onglet « Photos »
-    admin: "https://docs.google.com/spreadsheets/d/1dSQaf-0u82h1kE5ds97DbBj37xs4-Y9ZxuIRLG0RSuM/edit"         // lien normal du Google Sheet (ouvert depuis admin.html ; le lien « Espace admin » du pied de page mène à admin.html)
+    photos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeWBV2vKKYKVcxQv0KnnfVyTS6jpcAN7UOnTJVjal1S3XGoZIlPftPWgjdlqpvawlJ8nU5TnchsCUg/pub?gid=311124785&single=true&output=csv"        // lien CSV de l'onglet « Photos »
+    // Ne jamais mettre ici le lien /edit du tableau : ce fichier est public.
   };
 
   // Événements de secours (utilisés si le Google Sheet n'est pas configuré ou injoignable)

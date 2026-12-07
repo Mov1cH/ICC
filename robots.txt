@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /api/
+
+Sitemap: https://icc-saint-etienne.vercel.app/sitemap.xml

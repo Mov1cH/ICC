@@ -18,14 +18,34 @@ function doPost(e) {
 }
 function doGet(e) { if (e && e.parameter && e.parameter.type) enregistrer_(JSON.stringify(e.parameter)); return ContentService.createTextOutput('ok'); }
 
+// Limites anti-spam : n'importe qui peut appeler l'adresse /exec, donc on plafonne.
+const STATS_MAX_PAR_MINUTE = 60;       // signaux acceptés par minute (tout le site confondu)
+const STATS_MAX_LIGNES = 200000;       // au-delà, on n'écrit plus (protège le tableau entier)
+
 function enregistrer_(txt) {
+  if (String(txt || '').length > 2000) return;
   let d;
   try { d = JSON.parse(txt || '{}'); } catch (err) { return; }
-  const court = v => String(v == null ? '' : v).slice(0, 80);
-  const type = court(d.type || 'visite');
+  if (!d || typeof d !== 'object') return;
+  const type = String(d.type || 'visite');
   if (!/^(visite|clic)$/.test(type)) return;
+
+  // Plafond par minute (compteur global en cache)
+  const cache = CacheService.getScriptCache(), cle = 'stats_' + Math.floor(Date.now() / 60000);
+  const n = +(cache.get(cle) || 0);
+  if (n >= STATS_MAX_PAR_MINUTE) return;
+  cache.put(cle, String(n + 1), 120);
+
   const sh = SpreadsheetApp.getActive().getSheetByName(ONGLET_VISITES) || creerVisites_();
-  sh.appendRow([new Date(), type, court(d.page), court(d.detail), court(d.appareil), court(d.provenance)]);
+  if (sh.getLastRow() >= STATS_MAX_LIGNES) return;
+  sh.appendRow([new Date(), type, propre_(d.page), propre_(d.detail), propre_(d.appareil), propre_(d.provenance)]);
+}
+
+// Texte court et inoffensif : un texte commençant par = + - @ deviendrait une FORMULE
+// dans le tableau (ex. =IMPORTXML(...) qui enverrait vos données ailleurs). On le neutralise.
+function propre_(v) {
+  const t = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
 
 function creerVisites_() {

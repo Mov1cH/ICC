@@ -12,7 +12,7 @@ const ADMIN_ONGLET_EV = 'Evenements';
 const ADMIN_ONGLET_PHOTOS = 'Photos';
 const ADMIN_DOSSIER = 'Site ICC – photos (admin)';
 const ADMIN_DUREE_SESSION = 6 * 3600;   // secondes
-const ADMIN_ESSAIS_MAX = 8;             // essais ratés avant blocage de 15 min
+const ADMIN_ESSAIS_MAX = 8;             // essais ratés (tout le monde confondu) avant blocage de 15 min
 
 // Colonnes de l'onglet Evenements : clé → début du titre de colonne (sans accents ni espaces)
 const ADMIN_COLS = { date: 'date', titre: 'titre', description: 'description', horaire: 'horaire', etiquette: 'etiquette', photo: 'photo', afficher: 'afficher' };
@@ -35,9 +35,10 @@ function adminAction_(d) {
     if (!mdp) return { ok: false, erreur: "Aucun mot de passe n'est défini (propriété du script ADMIN_MDP)." };
     const echecs = +(cache.get('admin_echecs') || 0);
     if (echecs >= ADMIN_ESSAIS_MAX) return { ok: false, erreur: 'Trop d’essais. Réessayez dans 15 minutes.' };
+    if (mdp.length < 12) return { ok: false, erreur: 'Mot de passe trop faible : choisissez-en un de 12 caractères ou plus (propriété du script).' };
     if (String(d.mdp || '') !== mdp) {
       cache.put('admin_echecs', String(echecs + 1), 900);
-      Utilities.sleep(800);
+      Utilities.sleep(1500);
       return { ok: false, erreur: 'Mot de passe incorrect.' };
     }
     cache.remove('admin_echecs');
@@ -46,7 +47,7 @@ function adminAction_(d) {
     return { ok: true, jeton: jeton };
   }
 
-  if (!d.jeton || !cache.get('admin_' + d.jeton)) return { ok: false, erreur: 'Session expirée', session: false };
+  if (!/^[\w-]{64,80}$/.test(String(d.jeton || '')) || !cache.get('admin_' + d.jeton)) return { ok: false, erreur: 'Session expirée', session: false };
   cache.put('admin_' + d.jeton, '1', ADMIN_DUREE_SESSION); // prolonge la session
 
   if (d.action === 'lire') return { ok: true, evenements: lireEvenements_(), photos: lirePhotos_() };
@@ -146,6 +147,7 @@ function enregistrerPhoto_(d) {
   const p = photos.find(x => x.cle === d.cle);
   if (!p) throw new Error('Clé photo inconnue : ' + d.cle);
   const lien = texte_(d.lien, 500);
+  if (/^[=+\-@]/.test(lien)) throw new Error('Lien photo invalide');
   if (lien && !/^https?:\/\//.test(lien) && !/^[\w.-]+\.(jpe?g|png|webp|gif)$/i.test(lien)) throw new Error('Lien photo invalide');
   sh.getRange(p.ligne, 3).setValue(lien);
 }

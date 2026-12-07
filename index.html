@@ -1338,6 +1338,8 @@ tailwind.config = { theme: { extend: {
   // admin.html affiche ce site dans un cadre (?apercu) et lui envoie les données en cours de modification.
   if (APERCU) {
     document.documentElement.classList.remove('js');
+    // Fait défiler uniquement ce cadre (scrollIntoView ferait aussi défiler la page admin)
+    const centrer = el => { const r = el.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top - (innerHeight - Math.min(r.height, innerHeight)) / 2, behavior: 'instant' }); };
     window.addEventListener('message', e => {
       const m = e.data;
       if (e.origin !== location.origin || !m || m.type !== 'icc-apercu') return;
@@ -1352,12 +1354,12 @@ tailwind.config = { theme: { extend: {
           const ev = list[idx], panel = document.getElementById(ev.type === 'past' ? 'events-past' : 'events-future');
           document.getElementById(ev.type === 'past' ? 'tab-passes' : 'tab-a-venir').click();
           const n = list.slice(0, idx).filter(x => x.type === ev.type).length, card = panel.children[n];
-          if (card) { card.style.boxShadow = '0 0 0 4px #D4AF37'; if (m.defiler) card.scrollIntoView({ block: 'center' }); }
+          if (card) { card.style.boxShadow = '0 0 0 4px #D4AF37'; if (m.defiler) centrer(card); }
         }
       }
       if (m.focusImg) {
         const el = [...document.querySelectorAll(`[data-img="${m.focusImg}"]`)].pop();
-        if (el) { el.scrollIntoView({ block: 'center' }); }
+        if (el) centrer(el);
       }
     });
     parent.postMessage({ type: 'icc-apercu-pret' }, location.origin);

@@ -765,6 +765,8 @@ tailwind.config = { theme: { extend: {
     priere_adp:'photos/priere_adp.jpg', evenement1:'photos/evenement1.jpg', evenement2:'photos/evenement2.jpg', evenement3:'photos/evenement3.jpg',
     evenement4:'photos/evenement4.jpg', evenement5:'photos/evenement5.jpg', evenement6:'photos/evenement6.jpg'
   };
+  const IMG0 = { ...IMG };
+  const APERCU = new URLSearchParams(location.search).has('apercu');
   const FALLBACK = {
     logo:'logo-icc.png',
     pasteurs:'https://impactcentrechretien.org/wp-content/uploads/2022/02/yvan-modestine-castanou.png',
@@ -791,7 +793,7 @@ tailwind.config = { theme: { extend: {
   const SHEET = {
     evenements: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeWBV2vKKYKVcxQv0KnnfVyTS6jpcAN7UOnTJVjal1S3XGoZIlPftPWgjdlqpvawlJ8nU5TnchsCUg/pub?gid=73027509&single=true&output=csv",   // lien CSV de l'onglet « Evenements »
     photos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeWBV2vKKYKVcxQv0KnnfVyTS6jpcAN7UOnTJVjal1S3XGoZIlPftPWgjdlqpvawlJ8nU5TnchsCUg/pub?gid=311124785&single=true&output=csv",       // lien CSV de l'onglet « Photos »
-    admin: "https://docs.google.com/spreadsheets/d/1dSQaf-0u82h1kE5ds97DbBj37xs4-Y9ZxuIRLG0RSuM/edit"         // lien normal du Google Sheet (bouton discret « Espace admin » en bas de page)
+    admin: "https://docs.google.com/spreadsheets/d/1dSQaf-0u82h1kE5ds97DbBj37xs4-Y9ZxuIRLG0RSuM/edit"         // lien normal du Google Sheet (ouvert depuis admin.html ; le lien « Espace admin » du pied de page mène à admin.html)
   };
 
   // Événements de secours (utilisés si le Google Sheet n'est pas configuré ou injoignable)
@@ -1255,6 +1257,7 @@ tailwind.config = { theme: { extend: {
   function photoUrl(u) {
     u = (u || '').trim(); if (!u) return '';
     if (IMG[u]) return IMG[u];
+    if (/^(data|blob):/.test(u)) return u;
     const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/);
     if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1600`;
     return /^https?:\/\//.test(u) ? u : (u.includes('.') ? 'photos/' + u : '');
@@ -1272,65 +1275,101 @@ tailwind.config = { theme: { extend: {
     return toObjects(parseCSV(txt));
   }
 
+  // Photos des sections (onglet « Photos » : Clé | ... | Lien photo)
+  function appliquerPhotos(rows) {
+    rows.forEach(o => {
+      const key = pick(o, 'cle', 'key'), url = photoUrl(pick(o, 'lien', 'photo', 'url')) || (APERCU ? IMG0[key] : '');
+      if (!key || !url || !(key in IMG)) return;
+      const pre = new Image();
+      pre.onload = () => document.querySelectorAll(`[data-img="${key}"]`).forEach(im => { im.src = url; im.style.visibility = ''; });
+      pre.src = url;
+      IMG[key] = url;
+    });
+  }
+
+  // Événements (onglet « Evenements ») → cartes « À venir » et « Passés »
+  function construireEvenements(rows, forcer) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const list = rows.map(o => {
+      const titre = pick(o, 'titre');
+      if (!titre || (/^n/i.test(pick(o, 'afficher')) && o !== forcer)) return null;
+      const d = parseDate(pick(o, 'date'));
+      let key = pick(o, 'photo');
+      if (/^evenement\s*\d+$/i.test(key)) key = key.toLowerCase().replace(/\s+/g, '');
+      return {
+        titre, d, src: o,
+        type: d && d < today ? 'past' : 'future',
+        jour: d ? String(d.getDate()) : '',
+        mois: d ? cap(d.toLocaleDateString('fr-FR', { month: 'long' })) : '',
+        description: pick(o, 'description'),
+        horaire: pick(o, 'horaire', 'heure', 'lieu'),
+        infoBadge: pick(o, 'etiquette', 'badge'),
+        key,
+        img: evPhoto(key),
+        fb: FALLBACK[key] || ''
+      };
+    }).filter(Boolean);
+    const fut = list.filter(e => e.type === 'future').sort((a, b) => (a.d || Infinity) - (b.d || Infinity));
+    // Un événement sans photo reçoit une photo « evenementN » encore libre : jamais deux fois la même
+    const used = new Set(list.map(e => e.key).filter(isEvKey));
+    const free = Object.keys(IMG).filter(k => isEvKey(k) && !used.has(k));
+    fut.forEach(e => { if (!e.img) { const k = free.shift(); if (k) { e.img = IMG[k]; e.fb = FALLBACK[k] || ''; } } });
+    const past = list.filter(e => e.type === 'past').sort((a, b) => b.d - a.d)
+      .filter((e, k) => k < 6 || e.src === forcer)
+      .map(e => ({ ...e, mois: e.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) }));
+    return [...fut, ...past];
+  }
+
   async function loadSheet() {
-    if (SHEET.admin) { const a = document.getElementById('adminLink'); a.href = SHEET.admin; a.classList.remove('hidden'); }
-
-    // Photos des sections (onglet « Photos » : Clé | ... | Lien photo)
+    const a = document.getElementById('adminLink'); a.href = 'admin.html'; a.classList.remove('hidden');
     if (SHEET.photos) {
-      try {
-        (await getCSV(SHEET.photos)).forEach(o => {
-          const key = pick(o, 'cle', 'key'), url = photoUrl(pick(o, 'lien', 'photo', 'url'));
-          if (!key || !url || !(key in IMG)) return;
-          const pre = new Image();
-          pre.onload = () => document.querySelectorAll(`[data-img="${key}"]`).forEach(im => { im.src = url; im.style.visibility = ''; });
-          pre.src = url;
-          IMG[key] = url;
-        });
-      } catch (e) { console.warn('Onglet Photos indisponible', e); }
+      try { appliquerPhotos(await getCSV(SHEET.photos)); }
+      catch (e) { console.warn('Onglet Photos indisponible', e); }
     }
-
-    // Événements (onglet « Evenements »)
     if (SHEET.evenements) {
       try {
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        const list = (await getCSV(SHEET.evenements)).map(o => {
-          const titre = pick(o, 'titre');
-          if (!titre || /^n/i.test(pick(o, 'afficher'))) return null;
-          const d = parseDate(pick(o, 'date'));
-          let key = pick(o, 'photo');
-          if (/^evenement\s*\d+$/i.test(key)) key = key.toLowerCase().replace(/\s+/g, '');
-          return {
-            titre, d,
-            type: d && d < today ? 'past' : 'future',
-            jour: d ? String(d.getDate()) : '',
-            mois: d ? cap(d.toLocaleDateString('fr-FR', { month: 'long' })) : '',
-            description: pick(o, 'description'),
-            horaire: pick(o, 'horaire', 'heure', 'lieu'),
-            infoBadge: pick(o, 'etiquette', 'badge'),
-            key,
-            img: evPhoto(key),
-            fb: FALLBACK[key] || ''
-          };
-        }).filter(Boolean);
-        const fut = list.filter(e => e.type === 'future').sort((a, b) => (a.d || Infinity) - (b.d || Infinity));
-        // Un événement sans photo reçoit une photo « evenementN » encore libre : jamais deux fois la même
-        const used = new Set(list.map(e => e.key).filter(isEvKey));
-        const free = Object.keys(IMG).filter(k => isEvKey(k) && !used.has(k));
-        fut.forEach(e => { if (!e.img) { const k = free.shift(); if (k) { e.img = IMG[k]; e.fb = FALLBACK[k] || ''; } } });
-        const past = list.filter(e => e.type === 'past').sort((a, b) => b.d - a.d).slice(0, 6)
-          .map(e => ({ ...e, mois: e.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) }));
-        renderEvents([...fut, ...past]);
+        renderEvents(construireEvenements(await getCSV(SHEET.evenements)));
         observeReveals();
       } catch (e) { console.warn('Onglet Evenements indisponible, événements par défaut conservés', e); }
     }
   }
-  loadSheet();
+
+  // ==== APERÇU EN DIRECT (page admin.html) ====
+  // admin.html affiche ce site dans un cadre (?apercu) et lui envoie les données en cours de modification.
+  if (APERCU) {
+    document.documentElement.classList.remove('js');
+    // Fait défiler uniquement ce cadre (scrollIntoView ferait aussi défiler la page admin)
+    const centrer = el => { const r = el.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top - (innerHeight - Math.min(r.height, innerHeight)) / 2, behavior: 'instant' }); };
+    window.addEventListener('message', e => {
+      const m = e.data;
+      if (e.origin !== location.origin || !m || m.type !== 'icc-apercu') return;
+      if (m.photos) appliquerPhotos(m.photos);
+      if (m.evenements) {
+        const focus = m.focus != null ? m.evenements[m.focus] : null;
+        const list = construireEvenements(m.evenements, focus);
+        renderEvents(list);
+        document.querySelectorAll('#evenements .reveal').forEach(el => el.classList.add('in'));
+        const idx = list.findIndex(ev => ev.src === focus);
+        if (idx >= 0) {
+          const ev = list[idx], panel = document.getElementById(ev.type === 'past' ? 'events-past' : 'events-future');
+          document.getElementById(ev.type === 'past' ? 'tab-passes' : 'tab-a-venir').click();
+          const n = list.slice(0, idx).filter(x => x.type === ev.type).length, card = panel.children[n];
+          if (card) { card.style.boxShadow = '0 0 0 4px #D4AF37'; if (m.defiler) centrer(card); }
+        }
+      }
+      if (m.focusImg) {
+        const el = [...document.querySelectorAll(`[data-img="${m.focusImg}"]`)].pop();
+        if (el) centrer(el);
+      }
+    });
+    parent.postMessage({ type: 'icc-apercu-pret' }, location.origin);
+  } else loadSheet();
 
   // ==== STATISTIQUES DE VISITE (anonymes : ni cookie, ni adresse IP, ni nom) ====
   // Envoyées au Google Sheet (onglets « Visites » et « Statistiques »).
   const STATS_URL = "https://script.google.com/macros/s/AKfycbyTti1HjsBlUCyqLOdG1uawYl3pYKYDaSI8aA8hT6abgKwqWZ4JscQhpUnOd6zjY7Nn/exec";
   function stat(type, detail) {
-    if (!STATS_URL || /^(localhost|127\.)/.test(location.hostname) || location.protocol === 'file:') return;
+    if (!STATS_URL || APERCU || /^(localhost|127\.)/.test(location.hostname) || location.protocol === 'file:') return;
     const ua = navigator.userAgent;
     const appareil = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? 'Tablette'
       : /Mobi|iPhone|Android/i.test(ua) ? 'Téléphone' : 'Ordinateur';

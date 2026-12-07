@@ -31,7 +31,7 @@ function adminRequete_(txt) {
 function adminAction_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === 'connexion') {
-    const mdp = PropertiesService.getScriptProperties().getProperty('ADMIN_MDP');
+    const props = PropertiesService.getScriptProperties(), mdp = props.getProperty('ADMIN_MDP') || props.getProperty('ADMIN_ICC');
     if (!mdp) return { ok: false, erreur: "Aucun mot de passe n'est défini (propriété du script ADMIN_MDP)." };
     const echecs = +(cache.get('admin_echecs') || 0);
     if (echecs >= ADMIN_ESSAIS_MAX) return { ok: false, erreur: 'Trop d’essais. Réessayez dans 15 minutes.' };

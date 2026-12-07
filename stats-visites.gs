@@ -9,7 +9,13 @@
 const ONGLET_VISITES = 'Visites';
 const ONGLET_STATS = 'Statistiques';
 
-function doPost(e) { enregistrer_(e && e.postData ? e.postData.contents : ''); return ContentService.createTextOutput('ok'); }
+function doPost(e) {
+  const txt = e && e.postData ? e.postData.contents : '';
+  // Requêtes de la page admin (admin.html) : voir admin.gs
+  if (/"action"\s*:/.test(txt) && typeof adminRequete_ === 'function') return adminRequete_(txt);
+  enregistrer_(txt);
+  return ContentService.createTextOutput('ok');
+}
 function doGet(e) { if (e && e.parameter && e.parameter.type) enregistrer_(JSON.stringify(e.parameter)); return ContentService.createTextOutput('ok'); }
 
 function enregistrer_(txt) {

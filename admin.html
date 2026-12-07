@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr" style="color-scheme:light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Espace admin – ICC Saint-Étienne</title>
+<meta name="theme-color" content="#0B132B">
+<link rel="icon" href="photos/logo-icc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'], serif: ['"Cormorant Garamond"', 'Georgia', 'serif'] },
+  colors: { navy: '#0B132B', gold: '#D4AF37', goldd: '#C59B27', mist: '#F8FAFC', fog: '#F1F5F9', forest: '#173D31', pine: '#2A6A51', sage: '#A9C2B3', tint: '#EDF3EF' }
+}}};
+</script>
+<style>
+  body { color:#334155; }
+  :focus-visible { outline: 3px solid #D4AF37; outline-offset: 2px; border-radius: 6px; }
+  .accent { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 600; }
+  .champ { width:100%; border:1px solid #cbd5e1; border-radius: .9rem; padding: .7rem .9rem; background:#fff; color:#0B132B; font-size: .95rem; }
+  .champ:focus { outline: none; border-color:#2A6A51; box-shadow: 0 0 0 3px rgba(42,106,81,.18); }
+  .lbl { display:block; font-size:.8rem; font-weight:700; color:#0B132B; margin-bottom:.35rem; }
+  .aide { font-size:.75rem; color:#64748b; margin-top:.3rem; }
+  .ongl[aria-selected="true"] { background:#fff; color:#0B132B; }
+  .item[aria-current="true"] { border-color:#2A6A51; background:#EDF3EF; box-shadow: inset 4px 0 0 #2A6A51; }
+  .bascule { appearance:none; width:2.75rem; height:1.5rem; border-radius:9999px; background:#cbd5e1; position:relative; cursor:pointer; transition: background .2s; flex-shrink:0; }
+  .bascule::after { content:""; position:absolute; top:.2rem; left:.2rem; width:1.1rem; height:1.1rem; border-radius:9999px; background:#fff; transition: transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .bascule:checked { background:#2A6A51; }
+  .bascule:checked::after { transform: translateX(1.25rem); }
+  .appareil[aria-pressed="true"] { background:#0B132B; color:#fff; }
+  #cadre { transform-origin: 0 0; border:0; background:#fff; }
+  .spin { width:1rem; height:1rem; border:2px solid currentColor; border-right-color:transparent; border-radius:9999px; animation: tourne .7s linear infinite; display:inline-block; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body class="bg-fog font-sans antialiased">
+
+<!-- ===== Connexion ===== -->
+<main id="ecranConnexion" class="min-h-screen bg-navy flex items-center justify-center p-6 relative overflow-hidden">
+  <div class="absolute -top-40 -right-40 w-[34rem] h-[34rem] rounded-full bg-pine opacity-40 blur-3xl" aria-hidden="true"></div>
+  <div class="absolute -bottom-40 -left-24 w-[26rem] h-[26rem] rounded-full bg-gold opacity-10 blur-3xl" aria-hidden="true"></div>
+  <form id="formConnexion" class="relative w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl">
+    <img src="photos/logo-icc.png" alt="" class="w-14 h-14 object-contain rounded-2xl bg-navy p-1.5">
+    <h1 class="mt-5 text-2xl font-extrabold text-navy">Espace <span class="accent text-pine text-3xl">admin</span></h1>
+    <p class="mt-1 text-sm text-slate-500">Gérer les événements et les photos du site ICC Saint-Étienne.</p>
+    <label class="lbl mt-6" for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" autocomplete="current-password" required class="champ">
+    <p id="erreurConnexion" class="mt-3 text-sm font-semibold text-red-600" role="alert"></p>
+    <button class="mt-4 w-full min-h-[48px] rounded-full bg-gold hover:bg-goldd text-navy font-bold transition-colors inline-flex items-center justify-center gap-2">
+      <span id="spinConnexion" class="spin" hidden></span>Se connecter</button>
+    <p id="noteDemo" class="mt-4 text-xs text-slate-500" hidden>Mode démo : n'importe quel mot de passe fonctionne, rien n'est enregistré dans le tableau.</p>
+    <a href="./" class="mt-6 block text-center text-sm text-slate-500 hover:text-pine">← Retour au site</a>
+  </form>
+</main>
+
+<!-- ===== Application ===== -->
+<div id="app" hidden class="h-screen flex flex-col">
+  <header class="bg-navy text-white shrink-0">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 lg:px-6 py-3">
+      <a href="./" target="_blank" rel="noopener" class="flex items-center gap-3 mr-auto lg:mr-0">
+        <img src="photos/logo-icc.png" alt="" class="w-9 h-9 object-contain rounded-xl bg-white/10 p-0.5">
+        <span class="font-extrabold leading-tight">ICC Saint-Étienne<span class="block text-xs font-medium text-sage">Espace admin</span></span>
+      </a>
+      <nav class="order-last lg:order-none w-full lg:w-auto flex gap-1 bg-white/10 p-1 rounded-full" role="tablist">
+        <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="evenements" aria-selected="true">Événements</button>
+        <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="photos" aria-selected="false">Photos du site</button>
+      </nav>
+      <div class="flex items-center gap-1 lg:ml-auto text-sm">
+        <span id="badgeDemo" hidden class="px-3 py-1 rounded-full bg-gold text-navy text-xs font-bold">Démo</span>
+        <a id="lienTableau" target="_blank" rel="noopener" class="px-3 py-2 rounded-full hover:bg-white/10 text-white/80">Tableau</a>
+        <a href="./" target="_blank" rel="noopener" class="px-3 py-2 rounded-full hover:bg-white/10 text-white/80">Voir le site</a>
+        <button id="deconnexion" class="px-3 py-2 rounded-full hover:bg-white/10 text-white/80">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
+    <!-- Colonne d'édition -->
+    <section id="colEdition" class="lg:w-[520px] xl:w-[580px] shrink-0 min-h-0 overflow-y-auto bg-white border-r border-slate-200">
+
+      <!-- Vue Événements -->
+      <div id="vueEvenements">
+        <div class="p-5 border-b border-slate-200 flex items-center gap-3">
+          <h2 class="text-lg font-extrabold text-navy mr-auto">Événements</h2>
+          <button id="nouvelEv" class="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full bg-navy hover:bg-forest text-white text-sm font-bold transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvel événement</button>
+        </div>
+        <div id="listeEv" class="p-3 space-y-5"></div>
+
+        <!-- Formulaire -->
+        <form id="formEv" hidden class="p-5 space-y-5" novalidate>
+          <div class="flex items-center gap-2">
+            <button type="button" id="retourListe" class="inline-flex items-center gap-1 text-sm font-semibold text-pine hover:text-forest">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Tous les événements</button>
+            <span id="etatEv" class="ml-auto text-xs font-semibold"></span>
+          </div>
+          <h3 id="titreForm" class="text-xl font-extrabold text-navy -mt-1"></h3>
+
+          <div>
+            <label class="lbl" for="f_titre">Titre <span class="text-red-600">*</span></label>
+            <input id="f_titre" name="titre" class="champ" maxlength="150" required placeholder="Ex. Culte de célébration">
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="lbl" for="f_date">Date</label>
+              <input id="f_date" name="date" type="date" class="champ">
+              <p class="aide">Après cette date, il passe dans « Passés ».</p>
+            </div>
+            <div>
+              <label class="lbl" for="f_etiquette">Étiquette</label>
+              <input id="f_etiquette" name="etiquette" class="champ" maxlength="80" placeholder="Ex. Tout public">
+              <p class="aide">Petite pastille verte en bas de la carte.</p>
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="f_horaire">Horaire &amp; lieu</label>
+            <input id="f_horaire" name="horaire" class="champ" maxlength="200" placeholder="Ex. 19h30 · À l'église (Locaux Studios 7)">
+          </div>
+          <div>
+            <label class="lbl" for="f_description">Description</label>
+            <textarea id="f_description" name="description" rows="4" class="champ resize-y" maxlength="1000" placeholder="Deux ou trois phrases pour donner envie de venir."></textarea>
+            <p class="aide"><span id="nbCar">0</span> caractères · idéalement moins de 220 pour garder des cartes de même hauteur.</p>
+          </div>
+
+          <div>
+            <span class="lbl">Affiche</span>
+            <div class="flex gap-4">
+              <div class="w-28 shrink-0 aspect-[4/5] rounded-2xl overflow-hidden bg-navy border-b-4 border-pine relative">
+                <img id="f_vignette" alt="" class="w-full h-full object-cover object-top" hidden>
+                <span id="f_sansImage" class="absolute inset-0 flex items-center justify-center text-center text-[11px] text-white/60 p-2">Photo n° libre attribuée automatiquement</span>
+                <span id="f_envoi" hidden class="absolute inset-0 bg-navy/70 text-white flex items-center justify-center"><span class="spin"></span></span>
+              </div>
+              <div class="flex-1 space-y-2">
+                <label class="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-full border border-slate-300 hover:border-pine text-sm font-semibold text-navy cursor-pointer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                  Choisir une image<input id="f_fichier" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+                <select id="f_photoCle" class="champ !py-2 text-sm" aria-label="Ou choisir une photo existante">
+                  <option value="">Automatique</option>
+                </select>
+                <div class="flex flex-wrap gap-x-3 text-xs">
+                  <button type="button" id="f_lienBtn" class="font-semibold text-pine hover:underline">Coller un lien Google Drive</button>
+                  <button type="button" id="f_retirer" class="font-semibold text-slate-500 hover:underline">Retirer</button>
+                </div>
+                <input id="f_lien" class="champ !py-2 text-sm" hidden placeholder="https://drive.google.com/file/d/…">
+                <p id="f_erreurImg" class="text-xs font-semibold text-red-600"></p>
+              </div>
+            </div>
+            <p class="aide">Format conseillé : portrait 4:5 (ex. 1080 × 1350). L'image est calée en haut de la carte.</p>
+          </div>
+
+          <label class="flex items-center gap-3 p-4 rounded-2xl bg-mist border border-slate-200 cursor-pointer">
+            <input id="f_afficher" type="checkbox" class="bascule">
+            <span class="text-sm"><b class="text-navy">Afficher sur le site</b><span class="block text-xs text-slate-500">Décoché : l'événement reste dans le tableau mais n'apparaît pas.</span></span>
+          </label>
+
+          <p id="erreurEv" class="text-sm font-semibold text-red-600" role="alert"></p>
+          <div class="flex flex-wrap items-center gap-3 pt-2 pb-8">
+            <button id="enregistrer" class="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-gold hover:bg-goldd text-navy font-bold transition-colors disabled:opacity-50">
+              <span id="spinEnreg" class="spin" hidden></span>Enregistrer</button>
+            <button type="button" id="annuler" class="min-h-[48px] px-5 rounded-full border border-slate-300 hover:border-navy text-navy font-semibold">Annuler les modifications</button>
+            <button type="button" id="supprimer" class="ml-auto min-h-[48px] px-4 rounded-full text-red-600 hover:bg-red-50 font-semibold text-sm">Supprimer</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Vue Photos -->
+      <div id="vuePhotos" hidden>
+        <div class="p-5 border-b border-slate-200">
+          <h2 class="text-lg font-extrabold text-navy">Photos du site</h2>
+          <p class="text-sm text-slate-500 mt-1">Cliquez sur une photo pour la voir dans l'aperçu. Sans photo choisie, le site garde sa photo d'origine.</p>
+        </div>
+        <div id="listePhotos" class="p-4 grid sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Aperçu -->
+    <section id="colApercu" class="flex-1 min-h-[70vh] lg:min-h-0 flex flex-col bg-fog">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 bg-white/70">
+        <span class="inline-flex items-center gap-2 text-sm font-bold text-navy mr-auto">
+          <span class="w-2 h-2 rounded-full bg-pine"></span>Aperçu en direct
+          <span class="hidden sm:inline font-normal text-slate-500">· tel qu'il apparaîtra sur le site</span></span>
+        <div class="flex gap-1 bg-fog p-1 rounded-full border border-slate-200">
+          <button class="appareil px-3 min-h-[34px] rounded-full text-xs font-semibold text-navy" data-l="1280" aria-pressed="true">Ordinateur</button>
+          <button class="appareil px-3 min-h-[34px] rounded-full text-xs font-semibold text-navy" data-l="390" aria-pressed="false">Téléphone</button>
+        </div>
+      </div>
+      <div id="zoneCadre" class="flex-1 min-h-0 relative overflow-hidden">
+        <div id="boiteCadre" class="absolute top-0 left-1/2 -translate-x-1/2 shadow-xl bg-white">
+          <iframe id="cadre" title="Aperçu du site" src="index.html?apercu#evenements"></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Fenêtre de confirmation -->
+<div id="dialogue" hidden class="fixed inset-0 z-50 bg-navy/60 flex items-center justify-center p-6">
+  <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl" role="alertdialog" aria-modal="true" aria-labelledby="dlgTexte">
+    <p id="dlgTexte" class="text-navy font-semibold"></p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button id="dlgNon" class="min-h-[44px] px-5 rounded-full border border-slate-300 font-semibold text-navy">Annuler</button>
+      <button id="dlgOui" class="min-h-[44px] px-5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Message flottant -->
+<div id="toast" hidden class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-navy text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl"></div>
+
+<script>
+(() => {
+  // =====================================================================
+  //  RÉGLAGES
+  //  API : adresse /exec du script Google du tableau (la même que STATS_URL dans index.html).
+  // =====================================================================
+  const API = "https://script.google.com/macros/s/AKfycbyTti1HjsBlUCyqLOdG1uawYl3pYKYDaSI8aA8hT6abgKwqWZ4JscQhpUnOd6zjY7Nn/exec";
+  const TABLEAU = "https://docs.google.com/spreadsheets/d/1dSQaf-0u82h1kE5ds97DbBj37xs4-Y9ZxuIRLG0RSuM/edit";
+  const DEMO = new URLSearchParams(location.search).has('demo');
+
+  // Photos d'origine du site (dossier photos/), comme dans index.html
+  const IMG = {
+    logo:'photos/logo-icc.png', pasteurs:'photos/pasteurs-castanou.jpg',
+    hero:'photos/hero.jpg', culte_dimanche:'photos/culte_dimanche.jpg', ejp_culte:'photos/ejp_culte.jpg',
+    fij_reunion:'photos/fij_reunion.jpg', temps_des_hommes:'photos/temps_des_hommes.jpg', familles_impact:'photos/familles_impact.jpg',
+    priere_adp:'photos/priere_adp.jpg', evenement1:'photos/evenement1.jpg', evenement2:'photos/evenement2.jpg', evenement3:'photos/evenement3.jpg',
+    evenement4:'photos/evenement4.jpg', evenement5:'photos/evenement5.jpg', evenement6:'photos/evenement6.jpg'
+  };
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const isEvKey = k => /^evenement\d+$/.test(k);
+
+  let jeton = sessionStorage.getItem('icc_admin') || '';
+  let evenements = [], photos = [];
+  let courant = null;        // index dans evenements, ou -1 pour un nouvel événement, null = liste
+  let brouillon = null;      // valeurs du formulaire
+  let original = '';         // pour savoir s'il y a des modifications
+  let envoisEnCours = 0;
+  const photosBrouillon = {}; // cle → { lien, apercu, envoi }
+
+  // ---------- Accès au tableau ----------
+  async function api(action, data = {}) {
+    if (DEMO) return demo(action, data);
+    let r;
+    try {
+      r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, jeton, ...data }) });
+    } catch (e) { throw new Error('Connexion au tableau impossible. Vérifiez votre connexion internet.'); }
+    let res;
+    try { res = await r.json(); } catch (e) { throw new Error("Le script du tableau ne répond pas comme prévu (a-t-il été mis à jour et redéployé ?)."); }
+    if (res.session === false) { deconnecter('Session expirée, reconnectez-vous.'); throw new Error('Session expirée'); }
+    if (!res.ok) throw new Error(res.erreur || 'Erreur inconnue');
+    return res;
+  }
+
+  // Mode démo (admin.html?demo) : faux tableau en mémoire, pour essayer sans rien modifier
+  const demoDonnees = {
+    evenements: [
+      { date:'02/10/2026', titre:'Clôture des 3 Jours de Jeûne & Prières', description:"Grand rassemblement de clôture en présentiel pour sceller trois journées de consécration et d'intercession intense.", horaire:'', etiquette:'', photo:'', afficher:'NON' },
+      { date:'16/10/2026', titre:'Rentrée des STARS', description:'Soirée de repositionnement spirituel pour se retrouver dans la présence de Dieu, être fortifiés et renouvelés.', horaire:"19h30 · À l'église (Locaux Studios 7)", etiquette:'Rentrée des STARS', photo:'evenement3', afficher:'OUI' },
+      { date:'18/12/2026', titre:'Culte de célébration ICC', description:"Moment rempli de partage, d'édification et de prières avec toute l'église.", horaire:"09h00 · À l'église (Locaux Studios 7)", etiquette:'Culte unique · Tout public', photo:'evenement1', afficher:'OUI' }
+    ],
+    photos: Object.keys(IMG).map(k => ({ cle:k, emplacement: k.replace(/_/g, ' '), lien:'' }))
+  };
+  async function demo(action, d) {
+    await new Promise(r => setTimeout(r, 350));
+    const D = demoDonnees, avecLignes = () => D.evenements.map((e, i) => ({ ...e, ligne: i + 2 }));
+    if (action === 'connexion') return { ok: true, jeton: 'demo' };
+    if (action === 'televerser') return { ok: true, lien: d.apercu };
+    if (action === 'enregistrerEvenement') {
+      const v = { ...d.valeurs, date: isoVersFr(d.valeurs.date) };
+      if (d.ligne) D.evenements[d.ligne - 2] = v; else D.evenements.push(v);
+    }
+    if (action === 'supprimerEvenement') D.evenements.splice(d.ligne - 2, 1);
+    if (action === 'enregistrerPhoto') D.photos.find(p => p.cle === d.cle).lien = d.lien;
+    return { ok: true, evenements: avecLignes(), photos: D.photos.map((p, i) => ({ ...p, ligne: i + 2 })) };
+  }
+
+  // ---------- Outils ----------
+  function photoUrl(u) {
+    u = (u || '').trim(); if (!u) return '';
+    if (/^(data|blob):/.test(u)) return u;
+    const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/);
+    if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`;
+    return /^https?:\/\//.test(u) ? u : (u.includes('.') ? 'photos/' + u : '');
+  }
+  const lienPhoto = cle => { const b = photosBrouillon[cle]; if (b) return b.apercu || b.lien; const p = photos.find(x => x.cle === cle); return p ? p.lien : ''; };
+  const imagePhoto = cle => photoUrl(lienPhoto(cle)) || IMG[cle] || '';
+  const imageEv = v => !v.photo ? '' : isEvKey(v.photo) ? imagePhoto(v.photo) : photoUrl(v.photo);
+  function parseDate(s) {
+    let m = (s || '').match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+    if (m) return new Date(+(m[3].length === 2 ? '20' + m[3] : m[3]), +m[2] - 1, +m[1]);
+    m = (s || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const frVersIso = s => { const d = parseDate(s); return d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : ''; };
+  function isoVersFr(s) { const m = (s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
+  const dateLisible = s => { const d = parseDate(s); return d ? d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : 'Sans date'; };
+
+  let toastT;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 4500); }
+  function demander(texte, oui) {
+    return new Promise(res => {
+      $('#dlgTexte').textContent = texte; $('#dlgOui').textContent = oui; $('#dialogue').hidden = false; $('#dlgNon').focus();
+      const fin = v => { $('#dialogue').hidden = true; $('#dlgOui').onclick = $('#dlgNon').onclick = null; res(v); };
+      $('#dlgOui').onclick = () => fin(true); $('#dlgNon').onclick = () => fin(false);
+    });
+  }
+
+  // Redimensionne l'image (1600 px max) avant l'envoi
+  async function preparerImage(fichier) {
+    if (!/^image\/(jpeg|png|webp)$/.test(fichier.type)) throw new Error('Choisissez une image JPG, PNG ou WebP.');
+    const url = URL.createObjectURL(fichier);
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('Image illisible.')); i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    const type = fichier.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    const dataUrl = c.toDataURL(type, .86);
+    return { type, apercu: dataUrl, base64: dataUrl.split(',')[1], nom: fichier.name.replace(/\.\w+$/, '') + (type === 'image/png' ? '.png' : '.jpg') };
+  }
+  async function envoyerImage(fichier) {
+    const im = await preparerImage(fichier);
+    return { apercu: im.apercu, promesse: api('televerser', { nom: im.nom, type: im.type, base64: DEMO ? '' : im.base64, apercu: im.apercu }).then(r => r.lien) };
+  }
+
+  // ---------- Connexion ----------
+  function deconnecter(msg) {
+    jeton = ''; sessionStorage.removeItem('icc_admin');
+    $('#app').hidden = true; $('#ecranConnexion').hidden = false;
+    $('#erreurConnexion').textContent = msg || '';
+  }
+  $('#formConnexion').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#erreurConnexion').textContent = ''; $('#spinConnexion').hidden = false;
+    try {
+      const r = await api('connexion', { mdp: $('#mdp').value });
+      jeton = r.jeton; sessionStorage.setItem('icc_admin', jeton); $('#mdp').value = '';
+      await demarrer();
+    } catch (err) { $('#erreurConnexion').textContent = err.message; }
+    finally { $('#spinConnexion').hidden = true; }
+  });
+  $('#deconnexion').addEventListener('click', async () => {
+    if (estModifie() && !await demander('Quitter sans enregistrer les modifications ?', 'Quitter')) return;
+    original = JSON.stringify(brouillon); deconnecter();
+  });
+
+  async function demarrer() {
+    const r = await api('lire');
+    evenements = r.evenements; photos = r.photos;
+    $('#ecranConnexion').hidden = true; $('#app').hidden = false;
+    afficherListe(); afficherPhotos(); ajusterCadre(); envoyerApercu(true);
+  }
+
+  // ---------- Liste des événements ----------
+  function afficherListe() {
+    courant = null; brouillon = null; original = '';
+    $('#formEv').hidden = true; $('#listeEv').hidden = false; $('#nouvelEv').parentElement.hidden = false;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const groupes = { avenir: [], passes: [], masques: [] };
+    evenements.forEach((ev, i) => {
+      const d = parseDate(ev.date);
+      (/^n/i.test(ev.afficher) ? groupes.masques : d && d < today ? groupes.passes : groupes.avenir).push({ ev, i, d });
+    });
+    groupes.avenir.sort((a, b) => (a.d || Infinity) - (b.d || Infinity));
+    groupes.passes.sort((a, b) => b.d - a.d);
+    groupes.masques.sort((a, b) => (b.d || 0) - (a.d || 0));
+    const bloc = (titre, liste, note) => !liste.length ? '' : `<div>
+      <h3 class="px-2 mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">${titre} <span class="font-semibold text-slate-400">· ${liste.length}</span></h3>
+      ${note ? `<p class="px-2 -mt-1 mb-2 text-xs text-slate-400">${note}</p>` : ''}
+      <ul class="space-y-2">${liste.map(({ ev, i }) => { const img = imageEv(ev); return `<li>
+        <button type="button" data-i="${i}" class="item w-full text-left flex items-center gap-3 p-2.5 rounded-2xl border border-slate-200 hover:border-pine transition-colors">
+          <span class="w-12 shrink-0 aspect-[4/5] rounded-lg overflow-hidden bg-navy">${img ? `<img src="${esc(img)}" alt="" class="w-full h-full object-cover object-top" loading="lazy">` : ''}</span>
+          <span class="min-w-0 flex-1"><b class="block text-navy text-sm truncate">${esc(ev.titre) || '(sans titre)'}</b>
+            <span class="block text-xs text-slate-500 truncate">${esc(dateLisible(ev.date))}${ev.horaire ? ' · ' + esc(ev.horaire) : ''}</span></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button></li>`; }).join('')}</ul></div>`;
+    $('#listeEv').innerHTML = bloc('À venir', groupes.avenir) + bloc('Passés', groupes.passes, 'Le site montre les 6 plus récents.')
+      + bloc('Masqués', groupes.masques, "N'apparaissent pas sur le site.")
+      || '<p class="p-6 text-center text-slate-500">Aucun événement pour le moment.</p>';
+    $('#listeEv').querySelectorAll('[data-i]').forEach(b => b.onclick = () => ouvrir(+b.dataset.i));
+    envoyerApercu(true);
+  }
+
+  // ---------- Formulaire ----------
+  const champs = ['titre', 'date', 'horaire', 'description', 'etiquette'];
+  function ouvrir(i) {
+    courant = i;
+    const ev = i >= 0 ? evenements[i] : { titre: '', date: '', horaire: "", description: '', etiquette: '', photo: '', afficher: 'OUI' };
+    brouillon = { titre: ev.titre, date: frVersIso(ev.date), horaire: ev.horaire, description: ev.description, etiquette: ev.etiquette, photo: ev.photo, afficher: /^n/i.test(ev.afficher) ? 'NON' : 'OUI' };
+    original = JSON.stringify(brouillon);
+    champs.forEach(k => $('#f_' + k).value = brouillon[k] || '');
+    $('#f_afficher').checked = brouillon.afficher === 'OUI';
+    $('#f_lien').hidden = true; $('#f_lien').value = /^https?:/.test(brouillon.photo) ? brouillon.photo : '';
+    $('#f_erreurImg').textContent = ''; $('#erreurEv').textContent = '';
+    $('#titreForm').textContent = i >= 0 ? 'Modifier l’événement' : 'Nouvel événement';
+    $('#supprimer').hidden = i < 0;
+    $('#listeEv').hidden = true; $('#nouvelEv').parentElement.hidden = true; $('#formEv').hidden = false;
+    $('#colEdition').scrollTop = 0;
+    majForm(true);
+    if (i < 0) $('#f_titre').focus();
+  }
+  const estModifie = () => brouillon && JSON.stringify(brouillon) !== original;
+
+  function majForm(defiler) {
+    $('#nbCar').textContent = (brouillon.description || '').length;
+    // Liste des photos existantes evenement1…N
+    const sel = $('#f_photoCle'), cles = photos.map(p => p.cle).filter(isEvKey);
+    const autre = brouillon.photo && !isEvKey(brouillon.photo) ? `<option value="__autre">${/^data:/.test(brouillon.photo) ? 'Nouvelle image' : 'Image personnalisée'}</option>` : '';
+    sel.innerHTML = `<option value="">Automatique (photo libre)</option>${autre}` + cles.map(k => `<option value="${k}">Photo d'événement n°${k.replace('evenement', '')}</option>`).join('');
+    sel.value = !brouillon.photo ? '' : isEvKey(brouillon.photo) ? brouillon.photo : '__autre';
+    const img = imageEv(brouillon);
+    $('#f_vignette').hidden = !img; if (img) $('#f_vignette').src = img;
+    $('#f_sansImage').hidden = !!img;
+    $('#f_envoi').hidden = !envoisEnCours;
+    const modif = estModifie();
+    $('#etatEv').textContent = envoisEnCours ? 'Envoi de l’image…' : modif ? '● Modifications non enregistrées' : courant >= 0 ? 'À jour' : '';
+    $('#etatEv').className = 'ml-auto text-xs font-semibold ' + (modif ? 'text-goldd' : 'text-pine');
+    $('#enregistrer').disabled = !!envoisEnCours;
+    $('#annuler').hidden = !modif;
+    envoyerApercu(defiler);
+  }
+
+  champs.forEach(k => $('#f_' + k).addEventListener('input', e => { brouillon[k] = e.target.value; majForm(k === 'date'); }));
+  $('#f_afficher').addEventListener('change', e => { brouillon.afficher = e.target.checked ? 'OUI' : 'NON'; majForm(); });
+  $('#f_photoCle').addEventListener('change', e => { if (e.target.value !== '__autre') { brouillon.photo = e.target.value; $('#f_lien').hidden = true; majForm(); } });
+  $('#f_retirer').addEventListener('click', () => { brouillon.photo = ''; $('#f_lien').value = ''; $('#f_lien').hidden = true; majForm(); });
+  $('#f_lienBtn').addEventListener('click', () => { $('#f_lien').hidden = false; $('#f_lien').focus(); });
+  $('#f_lien').addEventListener('input', e => {
+    const v = e.target.value.trim();
+    $('#f_erreurImg').textContent = v && !photoUrl(v) ? 'Collez un lien commençant par https://' : '';
+    if (photoUrl(v)) { brouillon.photo = v; majForm(); }
+  });
+  $('#f_fichier').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    $('#f_erreurImg').textContent = '';
+    const cible = brouillon;
+    try {
+      const { apercu, promesse } = await envoyerImage(f);
+      cible.photo = apercu; envoisEnCours++; majForm();
+      try { const lien = await promesse; if (cible.photo === apercu) cible.photo = lien; }
+      catch (err) { if (cible.photo === apercu) cible.photo = ''; $('#f_erreurImg').textContent = "L'image n'a pas pu être envoyée : " + err.message; }
+      finally { envoisEnCours--; if (brouillon === cible) majForm(); }
+    } catch (err) { $('#f_erreurImg').textContent = err.message; }
+  });
+
+  $('#formEv').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#erreurEv').textContent = '';
+    if (!brouillon.titre.trim()) { $('#erreurEv').textContent = 'Le titre est obligatoire.'; $('#f_titre').focus(); return; }
+    if (/^data:/.test(brouillon.photo)) return;
+    $('#spinEnreg').hidden = false; $('#enregistrer').disabled = true;
+    const ev = courant >= 0 ? evenements[courant] : null;
+    try {
+      const r = await api('enregistrerEvenement', { ligne: ev ? ev.ligne : 0, ancienTitre: ev ? ev.titre : '', valeurs: brouillon });
+      evenements = r.evenements; photos = r.photos;
+      const titre = brouillon.titre.trim();
+      const i = evenements.findIndex((x, k) => x.titre === titre && (ev ? x.ligne === ev.ligne : k === evenements.length - 1));
+      toast(DEMO ? 'Enregistré (démo : rien n’est écrit dans le tableau)' : 'Enregistré ✓ Visible sur le site d’ici 5 minutes environ.');
+      if (i >= 0) ouvrir(i); else afficherListe();
+    } catch (err) { $('#erreurEv').textContent = err.message; }
+    finally { $('#spinEnreg').hidden = true; $('#enregistrer').disabled = false; }
+  });
+  $('#annuler').addEventListener('click', () => courant >= 0 ? ouvrir(courant) : afficherListe());
+  $('#retourListe').addEventListener('click', async () => {
+    if (estModifie() && !await demander('Abandonner les modifications non enregistrées ?', 'Abandonner')) return;
+    afficherListe();
+  });
+  $('#nouvelEv').addEventListener('click', () => ouvrir(-1));
+  $('#supprimer').addEventListener('click', async () => {
+    const ev = evenements[courant];
+    if (!await demander(`Supprimer « ${ev.titre} » du tableau ? Pour le cacher sans le supprimer, décochez plutôt « Afficher sur le site ».`, 'Supprimer')) return;
+    try {
+      const r = await api('supprimerEvenement', { ligne: ev.ligne, ancienTitre: ev.titre });
+      evenements = r.evenements; photos = r.photos; toast('Événement supprimé.'); afficherListe();
+    } catch (err) { $('#erreurEv').textContent = err.message; }
+  });
+  window.addEventListener('beforeunload', e => { if (estModifie() || Object.keys(photosBrouillon).length) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Photos du site ----------
+  function afficherPhotos() {
+    $('#listePhotos').innerHTML = photos.map(p => {
+      const b = photosBrouillon[p.cle], img = imagePhoto(p.cle), perso = !!(b ? (b.apercu || b.lien) : p.lien);
+      return `<div class="rounded-2xl border ${b ? 'border-gold ring-2 ring-gold/40' : 'border-slate-200'} overflow-hidden bg-white flex flex-col" data-cle="${esc(p.cle)}">
+        <button type="button" class="voir relative aspect-[4/3] bg-navy group" aria-label="Voir dans l'aperçu">
+          ${img ? `<img src="${esc(img)}" alt="" class="w-full h-full ${p.cle === 'logo' ? 'object-contain p-6' : 'object-cover object-top'}" loading="lazy">` : ''}
+          ${b && b.envoi ? '<span class="absolute inset-0 bg-navy/70 text-white flex items-center justify-center"><span class="spin"></span></span>' : ''}
+          <span class="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full ${perso ? 'bg-pine text-white' : 'bg-white/90 text-slate-600'}">${perso ? 'Photo du tableau' : "Photo d'origine"}</span>
+        </button>
+        <div class="p-3 flex-1 flex flex-col gap-2">
+          <b class="text-sm text-navy leading-snug">${esc(p.emplacement || p.cle)}</b>
+          <code class="text-[11px] text-slate-400">${esc(p.cle)}</code>
+          ${b ? `<div class="flex gap-2 mt-auto">
+              <button type="button" class="ok flex-1 min-h-[38px] rounded-full bg-gold hover:bg-goldd text-navy text-xs font-bold disabled:opacity-50" ${b.envoi ? 'disabled' : ''}>Enregistrer</button>
+              <button type="button" class="ko min-h-[38px] px-3 rounded-full border border-slate-300 text-xs font-semibold text-navy">Annuler</button></div>`
+            : `<div class="flex flex-wrap gap-x-3 gap-y-1 mt-auto text-xs font-semibold">
+              <label class="text-pine hover:underline cursor-pointer">Changer<input type="file" accept="image/jpeg,image/png,image/webp" class="fic sr-only"></label>
+              <button type="button" class="lien text-pine hover:underline">Lien</button>
+              ${p.lien ? `<button type="button" class="orig text-slate-500 hover:underline">Remettre l'origine</button>` : ''}</div>`}
+        </div></div>`;
+    }).join('');
+    $('#listePhotos').querySelectorAll('[data-cle]').forEach(c => {
+      const cle = c.dataset.cle, q = s => c.querySelector(s);
+      q('.voir').onclick = () => envoyerApercu(false, cle);
+      if (q('.fic')) q('.fic').onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const { apercu, promesse } = await envoyerImage(f);
+          const b = photosBrouillon[cle] = { apercu, envoi: true }; afficherPhotos(); envoyerApercu(false, cle);
+          try { b.lien = await promesse; b.apercu = b.apercu; }
+          catch (err) { delete photosBrouillon[cle]; toast("L'image n'a pas pu être envoyée : " + err.message); }
+          b.envoi = false; afficherPhotos();
+        } catch (err) { toast(err.message); }
+      };
+      if (q('.lien')) q('.lien').onclick = async () => {
+        const v = await saisirLien(); if (!v) return;
+        photosBrouillon[cle] = { lien: v }; afficherPhotos(); envoyerApercu(false, cle);
+      };
+      if (q('.orig')) q('.orig').onclick = () => { photosBrouillon[cle] = { lien: '' }; afficherPhotos(); envoyerApercu(false, cle); };
+      if (q('.ko')) q('.ko').onclick = () => { delete photosBrouillon[cle]; afficherPhotos(); envoyerApercu(false, cle); };
+      if (q('.ok')) q('.ok').onclick = async () => {
+        try {
+          const r = await api('enregistrerPhoto', { cle, lien: photosBrouillon[cle].lien || '' });
+          delete photosBrouillon[cle]; evenements = r.evenements; photos = r.photos;
+          toast(DEMO ? 'Enregistré (démo)' : 'Photo enregistrée ✓ Visible sur le site d’ici 5 minutes environ.');
+          afficherPhotos(); envoyerApercu(false, cle);
+        } catch (err) { toast(err.message); }
+      };
+    });
+  }
+  // Petite saisie de lien (sans fenêtre du navigateur)
+  function saisirLien() {
+    return new Promise(res => {
+      const d = document.createElement('div');
+      d.className = 'fixed inset-0 z-50 bg-navy/60 flex items-center justify-center p-6';
+      d.innerHTML = `<form class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl"><label class="lbl" for="lienSaisi">Lien de la photo (Google Drive partagé « Tous les utilisateurs disposant du lien »)</label>
+        <input id="lienSaisi" class="champ" placeholder="https://drive.google.com/file/d/…" required>
+        <div class="mt-5 flex justify-end gap-2"><button type="button" class="n min-h-[44px] px-5 rounded-full border border-slate-300 font-semibold text-navy">Annuler</button>
+        <button class="min-h-[44px] px-5 rounded-full bg-gold text-navy font-bold">Utiliser ce lien</button></div></form>`;
+      document.body.appendChild(d); d.querySelector('input').focus();
+      const fin = v => { d.remove(); res(v); };
+      d.querySelector('.n').onclick = () => fin('');
+      d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = d.querySelector('input').value.trim(); fin(photoUrl(v) ? v : ''); };
+    });
+  }
+
+  // ---------- Onglets ----------
+  document.querySelectorAll('.ongl').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.ongl').forEach(x => x.setAttribute('aria-selected', x === b));
+    const ev = b.dataset.vue === 'evenements';
+    $('#vueEvenements').hidden = !ev; $('#vuePhotos').hidden = ev;
+    envoyerApercu(ev, ev ? null : 'hero');
+  }));
+
+  // ---------- Aperçu en direct ----------
+  const cadre = $('#cadre');
+  let pret = false, attente = null, largeur = 1280;
+  function donneesApercu() {
+    const lignes = evenements.map(e => ({ ...e }));
+    let focus = null;
+    if (brouillon) {
+      const v = { ...brouillon, date: isoVersFr(brouillon.date) };
+      if (courant >= 0) { lignes[courant] = v; focus = courant; } else { lignes.push(v); focus = lignes.length - 1; }
+    }
+    const ph = photos.map(p => ({ cle: p.cle, lien: lienPhoto(p.cle) }));
+    return { evenements: lignes, photos: ph, focus };
+  }
+  function envoyerApercu(defiler, focusImg) {
+    if (!evenements.length && !photos.length) return;
+    attente = { ...donneesApercu(), defiler: !!defiler, focusImg: focusImg || null };
+    if (pret) { clearTimeout(envoyerApercu.t); envoyerApercu.t = setTimeout(() => { cadre.contentWindow.postMessage({ type: 'icc-apercu', ...attente }, location.origin); }, 120); }
+  }
+  window.addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.type === 'icc-apercu-pret') {
+      pret = true;
+      if (attente) cadre.contentWindow.postMessage({ type: 'icc-apercu', ...attente, defiler: true }, location.origin);
+    }
+  });
+  cadre.addEventListener('load', () => { pret = false; });
+  function ajusterCadre() {
+    const zone = $('#zoneCadre'), W = zone.clientWidth, H = zone.clientHeight;
+    const k = Math.min(1, (W - (largeur < 1000 ? 32 : 0)) / largeur);
+    cadre.style.width = largeur + 'px'; cadre.style.height = Math.ceil(H / k) + 'px'; cadre.style.transform = `scale(${k})`;
+    const boite = $('#boiteCadre'); boite.style.width = Math.floor(largeur * k) + 'px'; boite.style.height = H + 'px';
+    boite.style.top = '0'; boite.classList.toggle('rounded-t-3xl', largeur < 1000); boite.classList.toggle('mt-4', largeur < 1000);
+  }
+  document.querySelectorAll('.appareil').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.appareil').forEach(x => x.setAttribute('aria-pressed', x === b));
+    largeur = +b.dataset.l; ajusterCadre();
+    setTimeout(() => envoyerApercu(true), 200);
+  }));
+  window.addEventListener('resize', ajusterCadre);
+
+  // ---------- Démarrage ----------
+  $('#lienTableau').href = TABLEAU;
+  if (DEMO) { $('#noteDemo').hidden = false; $('#badgeDemo').hidden = false; }
+  if (jeton) demarrer().catch(err => deconnecter(err.message === 'Session expirée' ? 'Session expirée, reconnectez-vous.' : err.message));
+})();
+</script>
+</body>
+</html>

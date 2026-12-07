@@ -59,7 +59,7 @@ tailwind.config = { theme: { extend: {
 </main>
 
 <!-- ===== Application ===== -->
-<div id="app" hidden class="h-screen flex flex-col">
+<div id="app" hidden class="min-h-screen lg:h-screen flex flex-col">
   <header class="bg-navy text-white shrink-0">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 lg:px-6 py-3">
       <a href="./" target="_blank" rel="noopener" class="flex items-center gap-3 mr-auto lg:mr-0">
@@ -70,7 +70,7 @@ tailwind.config = { theme: { extend: {
         <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="evenements" aria-selected="true">Événements</button>
         <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="photos" aria-selected="false">Photos du site</button>
       </nav>
-      <div class="flex items-center gap-1 lg:ml-auto text-sm">
+      <div class="flex items-center gap-1 lg:ml-auto text-sm whitespace-nowrap">
         <span id="badgeDemo" hidden class="px-3 py-1 rounded-full bg-gold text-navy text-xs font-bold">Démo</span>
         <a id="lienTableau" target="_blank" rel="noopener" class="px-3 py-2 rounded-full hover:bg-white/10 text-white/80">Tableau</a>
         <a href="./" target="_blank" rel="noopener" class="px-3 py-2 rounded-full hover:bg-white/10 text-white/80">Voir le site</a>
@@ -79,9 +79,9 @@ tailwind.config = { theme: { extend: {
     </div>
   </header>
 
-  <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
+  <div class="flex-1 lg:min-h-0 flex flex-col lg:flex-row">
     <!-- Colonne d'édition -->
-    <section id="colEdition" class="lg:w-[520px] xl:w-[580px] shrink-0 min-h-0 overflow-y-auto bg-white border-r border-slate-200">
+    <section id="colEdition" class="lg:w-[520px] xl:w-[580px] shrink-0 lg:min-h-0 lg:overflow-y-auto bg-white border-r border-slate-200">
 
       <!-- Vue Événements -->
       <div id="vueEvenements">
@@ -179,7 +179,7 @@ tailwind.config = { theme: { extend: {
     </section>
 
     <!-- Aperçu -->
-    <section id="colApercu" class="flex-1 min-h-[70vh] lg:min-h-0 flex flex-col bg-fog">
+    <section id="colApercu" class="flex-1 h-[85vh] lg:h-auto lg:min-h-0 flex flex-col bg-fog scroll-mt-2">
       <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 bg-white/70">
         <span class="inline-flex items-center gap-2 text-sm font-bold text-navy mr-auto">
           <span class="w-2 h-2 rounded-full bg-pine"></span>Aperçu en direct
@@ -208,6 +208,10 @@ tailwind.config = { theme: { extend: {
     </div>
   </div>
 </div>
+
+<!-- Bouton aperçu (téléphone) -->
+<a href="#colApercu" id="allerApercu" hidden class="lg:hidden fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-navy text-white text-sm font-bold shadow-2xl">
+  <span class="w-2 h-2 rounded-full bg-sage"></span>Voir l'aperçu</a>
 
 <!-- Message flottant -->
 <div id="toast" hidden class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-navy text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl"></div>
@@ -333,7 +337,7 @@ tailwind.config = { theme: { extend: {
 
   // ---------- Connexion ----------
   function deconnecter(msg) {
-    jeton = ''; sessionStorage.removeItem('icc_admin');
+    jeton = ''; sessionStorage.removeItem('icc_admin'); $('#allerApercu').hidden = true;
     $('#app').hidden = true; $('#ecranConnexion').hidden = false;
     $('#erreurConnexion').textContent = msg || '';
   }
@@ -355,7 +359,8 @@ tailwind.config = { theme: { extend: {
   async function demarrer() {
     const r = await api('lire');
     evenements = r.evenements; photos = r.photos;
-    $('#ecranConnexion').hidden = true; $('#app').hidden = false;
+    $('#ecranConnexion').hidden = true; $('#app').hidden = false; $('#allerApercu').hidden = false;
+    if (innerWidth < 1024) document.querySelector('.appareil[data-l="390"]').click();
     afficherListe(); afficherPhotos(); ajusterCadre(); envoyerApercu(true);
   }
 

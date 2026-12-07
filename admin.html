@@ -583,7 +583,6 @@ tailwind.config = { theme: { extend: {
       if (attente) cadre.contentWindow.postMessage({ type: 'icc-apercu', ...attente, defiler: true }, location.origin);
     }
   });
-  cadre.addEventListener('load', () => { pret = false; });
   function ajusterCadre() {
     const zone = $('#zoneCadre'), W = zone.clientWidth, H = zone.clientHeight;
     const k = Math.min(1, (W - (largeur < 1000 ? 32 : 0)) / largeur);

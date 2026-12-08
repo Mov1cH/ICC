@@ -272,10 +272,10 @@ function rdvAgendaAjouter_(r) {
     location: RDV_LIEU, guests: invites, sendInvites: false,
     description: 'Téléphone : ' + r.tel + '\nE-mail : ' + r.email + (r.motif ? '\nMotif : ' + r.motif.replace(/^'/, '') : '') + '\n\nRéservé sur le site.'
   });
-  ev.addPopupReminder(60);
-  ev.setGuestsCanSeeOtherGuests(false);
   const ligne = rdvLignes_().find(x => x.jeton === r.jeton);
   if (ligne) rdvFeuille_().getRange(ligne.ligne, RDV_C.agenda + 1).setValue(ev.getId());
+  ev.setGuestsCanSeeGuests(false);
+  ev.addPopupReminder(60);
 }
 function rdvAgendaRetirer_(r) {
   if (!r.agenda) return;

@@ -1,6 +1,6 @@
 /**
  * ICC Saint-Étienne — serveur de la page admin (admin.html)
- * À coller dans le MÊME projet Apps Script que stats-visites.gs (Extensions → Apps Script → + → Script → « admin »).
+ * À coller dans le MÊME projet Apps Script que stats-visites.gs (et rdv.gs) (Extensions → Apps Script → + → Script → « admin »).
  * Le doPost de stats-visites.gs transmet ici toutes les requêtes qui contiennent "action".
  *
  * Mot de passe : Paramètres du projet (roue dentée) → Propriétés du script → ajouter
@@ -30,6 +30,8 @@ function adminRequete_(txt) {
 
 function adminAction_(d) {
   const cache = CacheService.getScriptCache();
+  // Prise de RDV depuis le site (rdv.gs) : publique, sans mot de passe
+  if (/^rdv(Creneaux|Reserver|Annuler)$/.test(d.action) && typeof rdvPublic_ === 'function') return rdvPublic_(d);
   if (d.action === 'connexion') {
     const props = PropertiesService.getScriptProperties(), mdp = props.getProperty('ADMIN_MDP') || props.getProperty('ADMIN_ICC');
     if (!mdp) return { ok: false, erreur: "Aucun mot de passe n'est défini (propriété du script ADMIN_MDP)." };
@@ -52,6 +54,7 @@ function adminAction_(d) {
 
   if (d.action === 'lire') return { ok: true, evenements: lireEvenements_(), photos: lirePhotos_() };
   if (d.action === 'televerser') return { ok: true, lien: televerser_(d) };
+  if (/^rdv/.test(d.action) && typeof rdvAdmin_ === 'function') return rdvAdmin_(d);
 
   const verrou = LockService.getScriptLock();
   verrou.waitLock(20000);

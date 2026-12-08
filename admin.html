@@ -47,7 +47,7 @@ tailwind.config = { theme: { extend: {
   <form id="formConnexion" class="relative w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl">
     <img src="photos/logo-icc.png" alt="" class="w-14 h-14 object-contain rounded-2xl bg-navy p-1.5">
     <h1 class="mt-5 text-2xl font-extrabold text-navy">Espace <span class="accent text-pine text-3xl">admin</span></h1>
-    <p class="mt-1 text-sm text-slate-500">Gérer les événements et les photos du site ICC Saint-Étienne.</p>
+    <p class="mt-1 text-sm text-slate-500">Gérer les événements, les photos et les rendez-vous du site ICC Saint-Étienne.</p>
     <label class="lbl mt-6" for="mdp">Mot de passe</label>
     <input id="mdp" type="password" autocomplete="current-password" required class="champ">
     <p id="erreurConnexion" class="mt-3 text-sm font-semibold text-red-600" role="alert"></p>
@@ -69,6 +69,7 @@ tailwind.config = { theme: { extend: {
       <nav class="order-last lg:order-none w-full lg:w-auto flex gap-1 bg-white/10 p-1 rounded-full" role="tablist">
         <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="evenements" aria-selected="true">Événements</button>
         <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="photos" aria-selected="false">Photos du site</button>
+        <button role="tab" class="ongl flex-1 lg:flex-none px-4 min-h-[40px] rounded-full text-sm font-semibold text-white/80 transition-colors" data-vue="rdv" aria-selected="false">Rendez-vous</button>
       </nav>
       <div class="flex items-center gap-1 lg:ml-auto text-sm whitespace-nowrap">
         <span id="badgeDemo" hidden class="px-3 py-1 rounded-full bg-gold text-navy text-xs font-bold">Démo</span>
@@ -176,6 +177,27 @@ tailwind.config = { theme: { extend: {
         </div>
         <div id="listePhotos" class="p-4 grid sm:grid-cols-2 gap-4"></div>
       </div>
+      <!-- Vue Rendez-vous -->
+      <div id="vueRdv" hidden>
+        <div class="p-5 border-b border-slate-200 flex items-center gap-3">
+          <div class="mr-auto">
+            <h2 class="text-lg font-extrabold text-navy">Rendez-vous pastoraux</h2>
+            <p class="text-sm text-slate-500 mt-1">Réservés sur le site (onglet « RDV pastoral »). Créneaux : <span id="rdvHoraires"></span>.</p>
+          </div>
+          <button id="rdvRecharger" class="min-h-[40px] px-4 rounded-full border border-slate-300 hover:border-pine text-sm font-semibold text-navy">Actualiser</button>
+        </div>
+        <div id="listeRdv" class="p-3 space-y-5"></div>
+        <div class="p-5 border-t border-slate-200">
+          <h3 class="text-sm font-extrabold text-navy">Jours fermés</h3>
+          <p class="aide !mt-1">Aucun rendez-vous ne peut être pris ces jours-là (vacances, conférence…). Les RDV déjà pris restent : annulez-les ci-dessus si besoin.</p>
+          <form id="formFerme" class="mt-3 flex flex-wrap gap-2 items-end">
+            <div><label class="lbl" for="fermeDate">Date</label><input id="fermeDate" type="date" required class="champ !py-2"></div>
+            <div class="flex-1 min-w-[10rem]"><label class="lbl" for="fermeRaison">Raison (facultatif)</label><input id="fermeRaison" maxlength="120" class="champ !py-2" placeholder="Ex. Conférence"></div>
+            <button class="min-h-[42px] px-4 rounded-full bg-navy hover:bg-forest text-white text-sm font-bold">Fermer ce jour</button>
+          </form>
+          <ul id="listeFerme" class="mt-3 space-y-1.5"></ul>
+        </div>
+      </div>
     </section>
 
     <!-- Aperçu -->
@@ -275,6 +297,7 @@ tailwind.config = { theme: { extend: {
     await new Promise(r => setTimeout(r, 350));
     const D = demoDonnees, avecLignes = () => D.evenements.map((e, i) => ({ ...e, ligne: i + 2 }));
     if (action === 'connexion') return { ok: true, jeton: 'demo' };
+    if (/^rdv/.test(action)) return demoRdv(action, d);
     if (action === 'televerser') return { ok: true, lien: d.apercu };
     if (action === 'enregistrerEvenement') {
       const v = { ...d.valeurs, date: isoVersFr(d.valeurs.date) };
@@ -283,6 +306,17 @@ tailwind.config = { theme: { extend: {
     if (action === 'supprimerEvenement') D.evenements.splice(d.ligne - 2, 1);
     if (action === 'enregistrerPhoto') D.photos.find(p => p.cle === d.cle).lien = d.lien;
     return { ok: true, evenements: avecLignes(), photos: D.photos.map((p, i) => ({ ...p, ligne: i + 2 })) };
+  }
+
+  const demoR = { rdv: [
+      { ligne: 2, date: '2026-12-11', heure: '19:15', nom: 'Marie Exemple', tel: '06 00 00 00 00', email: 'marie@example.com', motif: 'Préparation au baptême', statut: 'Confirmé', ref: 'aaaaaaaa' },
+      { ligne: 3, date: '2026-12-13', heure: '13:30', nom: 'Paul Exemple', tel: '07 00 00 00 00', email: 'paul@example.com', motif: '', statut: 'Confirmé', ref: 'bbbbbbbb' }],
+    fermetures: [{ date: '2026-12-27', raison: 'Vacances de Noël' }], horaires: { 5: ['19:15'], 7: ['13:00', '13:30', '14:00', '14:30', '15:00'] }, duree: 30 };
+  function demoRdv(action, d) {
+    if (action === 'rdvAnnulerAdmin') demoR.rdv.find(r => r.ligne === d.ligne).statut = "Annulé par l'église";
+    if (action === 'rdvFermer' && d.date) demoR.fermetures.push({ date: d.date, raison: d.raison });
+    if (action === 'rdvRouvrir') demoR.fermetures = demoR.fermetures.filter(f => f.date !== d.date);
+    return { ok: true, ...JSON.parse(JSON.stringify(demoR)) };
   }
 
   // ---------- Outils ----------
@@ -558,11 +592,60 @@ tailwind.config = { theme: { extend: {
     });
   }
 
+  // ---------- Rendez-vous ----------
+  const JOURS = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  let rdvDonnees = null;
+  const isoLisible = iso => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  async function chargerRdv(r) {
+    if (!r) { $('#listeRdv').innerHTML = '<p class="p-6 text-center text-slate-500"><span class="spin"></span></p>'; }
+    try { rdvDonnees = r || await api('rdvLire'); afficherRdv(); }
+    catch (err) { $('#listeRdv').innerHTML = `<p class="p-6 text-center text-sm font-semibold text-red-600">${esc(err.message)}</p>`; }
+  }
+  function afficherRdv() {
+    const { rdv, fermetures, horaires } = rdvDonnees;
+    $('#rdvHoraires').textContent = Object.keys(horaires).map(j => JOURS[j] + ' ' + horaires[j].map(h => h.replace(':', 'h')).join(', ')).join(' · ');
+    const auj = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    const avenir = rdv.filter(r => r.date >= auj && r.statut === 'Confirmé'), autres = rdv.filter(r => !(r.date >= auj && r.statut === 'Confirmé')).reverse();
+    const carte = r => { const ok = r.statut === 'Confirmé'; return `<li class="p-3 rounded-2xl border ${ok ? 'border-slate-200' : 'border-slate-100 bg-mist opacity-75'}">
+      <div class="flex items-start gap-3">
+        <span class="shrink-0 w-14 text-center rounded-xl ${ok ? 'bg-navy text-white' : 'bg-slate-200 text-slate-600'} py-1.5"><b class="block text-lg leading-none">${esc(r.heure.replace(':', 'h'))}</b></span>
+        <span class="min-w-0 flex-1 text-sm"><b class="block text-navy">${esc(r.nom)}</b>
+          <span class="block text-xs text-slate-500 first-letter:uppercase">${esc(isoLisible(r.date))}${ok ? '' : ' · ' + esc(r.statut)}</span>
+          <a class="block text-pine font-semibold" href="tel:${esc(r.tel.replace(/[^\d+]/g, ''))}">${esc(r.tel)}</a>
+          <a class="block text-pine break-all" href="mailto:${esc(r.email)}">${esc(r.email)}</a>
+          ${r.motif ? `<span class="block mt-1 text-slate-600 whitespace-pre-line">${esc(r.motif)}</span>` : ''}</span>
+        ${ok ? `<button type="button" data-annuler="${r.ligne}" data-ref="${esc(r.ref)}" class="shrink-0 min-h-[36px] px-3 rounded-full text-red-600 hover:bg-red-50 text-xs font-semibold">Annuler</button>` : ''}
+      </div></li>`; };
+    $('#listeRdv').innerHTML = (avenir.length ? `<div><h3 class="px-2 mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">À venir · ${avenir.length}</h3><ul class="space-y-2">${avenir.map(carte).join('')}</ul></div>`
+      : '<p class="p-6 text-center text-slate-500">Aucun rendez-vous à venir.</p>')
+      + (autres.length ? `<div><h3 class="px-2 mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Passés ou annulés (30 derniers jours)</h3><ul class="space-y-2">${autres.map(carte).join('')}</ul></div>` : '');
+    $('#listeRdv').querySelectorAll('[data-annuler]').forEach(b => b.onclick = async () => {
+      const r = rdv.find(x => x.ligne === +b.dataset.annuler);
+      if (!await demander(`Annuler le RDV de ${r.nom} (${isoLisible(r.date)} à ${r.heure.replace(':', 'h')}) ? Un e-mail le préviendra et le créneau redeviendra libre.`, 'Annuler le RDV')) return;
+      try { await chargerRdv(await api('rdvAnnulerAdmin', { ligne: r.ligne, ref: b.dataset.ref })); toast('Rendez-vous annulé, la personne est prévenue par e-mail.'); }
+      catch (err) { toast(err.message); }
+    });
+    $('#listeFerme').innerHTML = fermetures.map(f => `<li class="flex items-center gap-3 text-sm p-2 pl-3 rounded-xl bg-mist border border-slate-200">
+      <b class="text-navy first-letter:uppercase">${esc(isoLisible(f.date))}</b><span class="text-slate-500 truncate mr-auto">${esc(f.raison)}</span>
+      <button type="button" data-rouvrir="${esc(f.date)}" class="min-h-[32px] px-3 rounded-full text-xs font-semibold text-pine hover:bg-tint">Rouvrir</button></li>`).join('')
+      || '<li class="text-xs text-slate-400">Aucun jour fermé.</li>';
+    $('#listeFerme').querySelectorAll('[data-rouvrir]').forEach(b => b.onclick = async () => {
+      try { await chargerRdv(await api('rdvRouvrir', { date: b.dataset.rouvrir })); toast('Jour rouvert.'); } catch (err) { toast(err.message); }
+    });
+  }
+  $('#rdvRecharger').addEventListener('click', () => chargerRdv());
+  $('#formFerme').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await chargerRdv(await api('rdvFermer', { date: $('#fermeDate').value, raison: $('#fermeRaison').value })); $('#formFerme').reset(); toast('Jour fermé : plus de réservation possible ce jour-là.'); }
+    catch (err) { toast(err.message); }
+  });
+
   // ---------- Onglets ----------
   document.querySelectorAll('.ongl').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.ongl').forEach(x => x.setAttribute('aria-selected', x === b));
-    const ev = b.dataset.vue === 'evenements';
-    $('#vueEvenements').hidden = !ev; $('#vuePhotos').hidden = ev;
+    const ev = b.dataset.vue === 'evenements', rdv = b.dataset.vue === 'rdv';
+    $('#vueEvenements').hidden = !ev; $('#vuePhotos').hidden = b.dataset.vue !== 'photos'; $('#vueRdv').hidden = !rdv;
+    if (rdv) { chargerRdv(); return; }
     envoyerApercu(ev, ev ? null : 'hero');
   }));
 

@@ -649,7 +649,7 @@ tailwind.config = { theme: { extend: {
           <button role="tab" id="tab-q" aria-selected="true" aria-controls="form" data-type="question" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Question ICC</button>
           <button role="tab" id="tab-ejp" aria-selected="false" aria-controls="form" data-type="question_ejp" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Question EJP</button>
           <button role="tab" id="tab-p" aria-selected="false" aria-controls="form" data-type="priere" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Sujet de prière</button>
-          <button role="tab" id="tab-rdv" aria-selected="false" aria-controls="calendlyContainer" data-type="rdv" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">RDV pastoral</button>
+          <button role="tab" id="tab-rdv" aria-selected="false" aria-controls="rdvBox" data-type="rdv" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">RDV pastoral</button>
         </div>
 
         <form id="form" role="tabpanel" class="mt-6 space-y-5" novalidate>
@@ -680,13 +680,67 @@ tailwind.config = { theme: { extend: {
           <p class="text-xs text-slate-500 leading-relaxed">Le site ne conserve pas votre message : il s'ouvre dans votre messagerie et vous l'envoyez vous-même à l'église. Il est lu par le secrétariat (ou l'équipe EJP pour les questions EJP). <a href="mentions-legales.html#confidentialite" class="underline font-semibold text-pine hover:text-navy">Données personnelles et vos droits</a></p>
         </form>
 
-        <div id="calendlyContainer" role="tabpanel" class="hidden mt-6">
-          <div class="p-4 bg-tint border-l-4 border-pine rounded-xl mb-4">
-            <p class="font-bold text-navy text-sm">Prise de rendez-vous en ligne</p>
-            <p class="text-sm text-slate-600 mt-1">Sélectionnez une date et un créneau pour réserver votre entretien pastoral.</p>
+        <div id="rdvBox" role="tabpanel" class="hidden mt-6">
+          <div class="p-4 bg-tint border-l-4 border-pine rounded-xl">
+            <p class="font-bold text-navy text-sm">Entretien avec le pasteur · 30 min</p>
+            <p class="text-sm text-slate-600 mt-1">Le vendredi à 19h15 ou le dimanche entre 13h et 15h30. Choisissez un jour puis un horaire libre.</p>
           </div>
-          <div id="calendlyWidget" class="w-full rounded-xl overflow-hidden" data-url="https://calendly.com/rdvberger-icc-saintetienne/nouvelle-reunion" style="min-width:300px;height:680px;"></div>
-          <p class="mt-3 text-xs text-slate-500">La prise de rendez-vous utilise le service Calendly, chargé seulement à l'ouverture de cet onglet. <a href="mentions-legales.html#confidentialite" class="underline font-semibold text-pine hover:text-navy">En savoir plus</a></p>
+
+          <div id="rdvChoix" class="mt-6">
+            <p class="text-sm font-semibold text-navy mb-2" id="rdvJoursTitre">Jour</p>
+            <div id="rdvJours" class="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 snap-x" role="radiogroup" aria-labelledby="rdvJoursTitre"></div>
+            <p class="text-sm font-semibold text-navy mt-5 mb-2" id="rdvHeuresTitre">Horaire</p>
+            <div id="rdvHeures" class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-labelledby="rdvHeuresTitre"></div>
+            <p id="rdvEtat" class="mt-4 text-sm text-slate-600" aria-live="polite"></p>
+          </div>
+
+          <form id="rdvForm" class="hidden mt-6 space-y-5" novalidate>
+            <div class="flex flex-wrap items-center gap-3 rounded-xl bg-navy text-white px-4 py-3">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-gold shrink-0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <b id="rdvResume" class="mr-auto"></b>
+              <button type="button" id="rdvChanger" class="min-h-[40px] px-3 text-sm font-semibold text-gold underline">Changer</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="rNom" class="block text-sm font-semibold text-navy mb-1.5">Prénom & nom *</label>
+                <input id="rNom" name="nom" autocomplete="name" required maxlength="80" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-pine focus:ring-4 focus:ring-pine/15 transition">
+                <p class="rerr hidden text-sm text-red-700 mt-1">Indiquez votre nom.</p>
+              </div>
+              <div>
+                <label for="rTel" class="block text-sm font-semibold text-navy mb-1.5">Téléphone *</label>
+                <input id="rTel" name="tel" type="tel" autocomplete="tel" required maxlength="30" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-pine focus:ring-4 focus:ring-pine/15 transition">
+                <p class="rerr hidden text-sm text-red-700 mt-1">Indiquez un numéro de téléphone valide.</p>
+              </div>
+            </div>
+            <div>
+              <label for="rEmail" class="block text-sm font-semibold text-navy mb-1.5">E-mail * <span class="font-normal text-slate-500">(pour la confirmation)</span></label>
+              <input id="rEmail" name="email" type="email" autocomplete="email" required maxlength="120" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-pine focus:ring-4 focus:ring-pine/15 transition">
+              <p class="rerr hidden text-sm text-red-700 mt-1">Saisissez une adresse e-mail valide.</p>
+            </div>
+            <div>
+              <label for="rMotif" class="block text-sm font-semibold text-navy mb-1.5">En quelques mots, le sujet de l'entretien <span class="font-normal text-slate-500">(facultatif)</span></label>
+              <textarea id="rMotif" name="motif" rows="3" maxlength="500" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-pine focus:ring-4 focus:ring-pine/15 transition"></textarea>
+            </div>
+            <div class="hidden" aria-hidden="true"><label>Site web <input name="site" tabindex="-1" autocomplete="off"></label></div>
+            <p id="rdvErreur" class="hidden text-sm font-semibold text-red-700" role="alert"></p>
+            <button type="submit" id="rdvEnvoyer" class="shine min-h-[48px] bg-navy hover:bg-slate9 text-white font-bold px-8 rounded-full transition-colors disabled:opacity-60 inline-flex items-center gap-2">Confirmer le rendez-vous</button>
+            <p class="text-xs text-slate-500 leading-relaxed">Vos coordonnées sont enregistrées par l'église pour organiser l'entretien. Elles sont lues uniquement par le secrétariat et le pasteur, et effacées un an après le rendez-vous. <a href="mentions-legales.html#confidentialite" class="underline font-semibold text-pine hover:text-navy">Données personnelles et vos droits</a></p>
+          </form>
+
+          <div id="rdvOk" class="hidden mt-6 rounded-2xl bg-tint border-l-4 border-pine p-6" role="status" aria-live="polite" tabindex="-1">
+            <p class="font-bold text-navy text-lg">Votre rendez-vous est réservé.</p>
+            <p id="rdvOkTexte" class="mt-2 text-slate-600 text-sm leading-relaxed"></p>
+            <button type="button" id="rdvAutre" class="mt-4 min-h-[44px] font-semibold text-navy underline text-sm">Revenir aux créneaux</button>
+          </div>
+
+          <div id="rdvAnnul" class="hidden mt-6 rounded-2xl bg-white border-2 border-gold p-6" role="status" aria-live="polite" tabindex="-1">
+            <p class="font-bold text-navy text-lg">Annuler votre rendez-vous</p>
+            <p id="rdvAnnulTexte" class="mt-2 text-slate-600 text-sm leading-relaxed">Recherche du rendez-vous…</p>
+            <div id="rdvAnnulBoutons" class="hidden mt-4 flex flex-wrap gap-3">
+              <button type="button" id="rdvAnnulOui" class="min-h-[44px] px-6 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Oui, annuler</button>
+              <button type="button" id="rdvAnnulNon" class="min-h-[44px] px-5 rounded-full border border-slate-300 font-semibold text-navy text-sm">Non, je garde mon rendez-vous</button>
+            </div>
+          </div>
         </div>
 
         <div id="confirm" class="hidden mt-6 rounded-2xl bg-tint border-l-4 border-pine p-6" role="status" aria-live="polite" tabindex="-1">
@@ -1192,7 +1246,7 @@ tailwind.config = { theme: { extend: {
 
   // ==== FORMULAIRE & ONGLETS DE CONTACT ====
   const tabs = document.querySelectorAll('.ctab'), form = document.getElementById('form'), confirmBox = document.getElementById('confirm');
-  const calendlyContainer = document.getElementById('calendlyContainer'), typeNote = document.getElementById('typeNote');
+  const rdvBox = document.getElementById('rdvBox'), typeNote = document.getElementById('typeNote');
   let type = 'question';
   const TEXTS = {
     question: { label:"Votre question générale ou demande d'intégration d'une FI", send:"Envoyer ma question à l'ICC", note:"Votre message sera lu par le secrétariat d'ICC Saint-Étienne (rh.icc.saintetienne@gmail.com).", title:'Merci, votre message est prêt.', body:'Notre équipe vous répondra avec joie dans les meilleurs délais.' },
@@ -1200,26 +1254,14 @@ tailwind.config = { theme: { extend: {
     priere: { label:'Votre sujet de prière', send:'Envoyer ma demande de prière', note:"Votre sujet de prière est strictement confidentiel : il est lu uniquement par le secrétariat d'ICC Saint-Étienne (rh.icc.saintetienne@gmail.com) et, si besoin, par le pasteur.", title:'Votre demande de prière est prête.', body:'Nous prions avec foi pour votre situation.' },
     rdv: { label:'', send:'', note:'', title:'', body:'' }
   };
-  // Calendly n'est chargé qu'à l'ouverture de l'onglet « RDV pastoral » (pas de cookie avant)
-  let calendlyLoaded = false;
-  function loadCalendly() {
-    if (calendlyLoaded) return; calendlyLoaded = true;
-    const box = document.getElementById('calendlyWidget');
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://assets.calendly.com/assets/external/widget.css';
-    document.head.appendChild(css);
-    const js = document.createElement('script'); js.src = 'https://assets.calendly.com/assets/external/widget.js'; js.async = true;
-    js.onload = () => window.Calendly && Calendly.initInlineWidget({ url: box.dataset.url, parentElement: box });
-    js.onerror = () => { calendlyLoaded = false; };
-    document.head.appendChild(js);
-  }
   function setType(t) {
     type = t; const c = TEXTS[t];
     tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.type === t));
     if (t === 'rdv') {
-      form.classList.add('hidden'); confirmBox.classList.add('hidden'); calendlyContainer.classList.remove('hidden');
-      loadCalendly();
+      form.classList.add('hidden'); confirmBox.classList.add('hidden'); rdvBox.classList.remove('hidden');
+      rdvOuvrir();
     } else {
-      calendlyContainer.classList.add('hidden'); confirmBox.classList.add('hidden'); form.classList.remove('hidden');
+      rdvBox.classList.add('hidden'); confirmBox.classList.add('hidden'); form.classList.remove('hidden');
       document.getElementById('msgLabel').textContent = c.label + ' *';
       document.getElementById('sendLabel').textContent = c.send;
       typeNote.textContent = c.note; typeNote.classList.toggle('hidden', !c.note);
@@ -1256,6 +1298,117 @@ tailwind.config = { theme: { extend: {
   document.getElementById('again').addEventListener('click', () => {
     form.reset(); confirmBox.classList.add('hidden'); form.classList.remove('hidden'); form.nom.focus();
   });
+
+  // ==== RENDEZ-VOUS PASTORAL (réservations enregistrées par le script Google du tableau, voir rdv.gs) ====
+  const RDV_API = "https://script.google.com/macros/s/AKfycbyTti1HjsBlUCyqLOdG1uawYl3pYKYDaSI8aA8hT6abgKwqWZ4JscQhpUnOd6zjY7Nn/exec";
+  const $r = id => document.getElementById(id);
+  const rdvForm = $r('rdvForm');
+  let rdvCreneaux = null, rdvJour = '', rdvChoisi = null, rdvChargement = null;
+  const JOURS_C = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const rdvD = iso => new Date(iso + 'T12:00:00');
+  const rdvLib = (iso, h) => { const d = rdvD(iso); return `${JOURS_L[d.getDay()]} ${d.getDate()} ${MOIS_L[d.getMonth()]}${h ? ' à ' + h.replace(':', 'h') : ''}`; };
+  async function rdvApi(action, data) {
+    const r = await fetch(RDV_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...data }) });
+    return r.json();
+  }
+  function rdvVue(v) { // 'choix' | 'form' | 'ok' | 'annul'
+    $r('rdvChoix').classList.toggle('hidden', v !== 'choix'); rdvForm.classList.toggle('hidden', v !== 'form');
+    $r('rdvOk').classList.toggle('hidden', v !== 'ok'); $r('rdvAnnul').classList.toggle('hidden', v !== 'annul');
+  }
+  const rdvSecours = 'Le service de rendez-vous ne répond pas. Réessayez dans un instant, ou écrivez au secrétariat : <a class="underline font-semibold text-pine" href="mailto:rh.icc.saintetienne@gmail.com?subject=Demande%20de%20RDV%20pastoral">rh.icc.saintetienne@gmail.com</a>.';
+  function rdvCharger(force) {
+    if (rdvChargement && !force) return rdvChargement;
+    $r('rdvEtat').innerHTML = '<span class="inline-block w-4 h-4 mr-2 align-[-3px] border-2 border-pine border-r-transparent rounded-full animate-spin"></span>Chargement des créneaux…';
+    $r('rdvJours').innerHTML = ''; $r('rdvHeures').innerHTML = '';
+    return rdvChargement = rdvApi('rdvCreneaux').then(res => {
+      if (!res.ok) throw new Error(res.erreur);
+      rdvCreneaux = res.creneaux; rdvAfficher();
+    }).catch(() => { rdvChargement = null; $r('rdvEtat').innerHTML = rdvSecours; });
+  }
+  function rdvAfficher() {
+    const jours = [...new Set(rdvCreneaux.map(c => c.date))];
+    const libres = d => rdvCreneaux.filter(c => c.date === d && c.libre).length;
+    if (!jours.length) { $r('rdvEtat').innerHTML = "Aucun créneau n'est ouvert pour le moment. " + rdvSecours.split('. ').slice(1).join('. '); return; }
+    if (!jours.includes(rdvJour) || !libres(rdvJour)) rdvJour = jours.find(libres) || jours[0];
+    $r('rdvJours').innerHTML = jours.map(d => {
+      const x = rdvD(d), n = libres(d), sel = d === rdvJour;
+      return `<button type="button" role="radio" aria-checked="${sel}" data-jour="${d}" ${n ? '' : 'disabled'}
+        class="snap-start shrink-0 w-[5.5rem] min-h-[84px] rounded-2xl border-2 px-2 py-2 text-center transition-colors ${sel ? 'border-navy bg-navy text-white' : n ? 'border-slate-200 bg-white text-navy hover:border-pine' : 'border-slate-100 bg-fog text-slate-400 cursor-not-allowed'}">
+        <span class="block text-xs font-semibold uppercase ${sel ? 'text-gold' : ''}">${JOURS_C[x.getDay()]}</span>
+        <span class="block text-2xl font-extrabold leading-tight">${x.getDate()}</span>
+        <span class="block text-xs">${n ? MOIS_C[x.getMonth()] : 'Complet'}</span></button>`;
+    }).join('');
+    $r('rdvHeures').innerHTML = rdvCreneaux.filter(c => c.date === rdvJour).map(c =>
+      `<button type="button" role="radio" aria-checked="false" data-heure="${c.heure}" ${c.libre ? '' : 'disabled'}
+        class="min-h-[48px] rounded-xl border-2 font-bold transition-colors ${c.libre ? 'border-pine/40 text-pine bg-white hover:bg-pine hover:text-white hover:border-pine' : 'border-slate-100 bg-fog text-slate-400 line-through cursor-not-allowed'}"
+        ${c.libre ? '' : 'aria-label="' + c.heure + ', déjà pris"'}>${c.heure.replace(':', 'h')}</button>`).join('');
+    $r('rdvEtat').textContent = `${libres(rdvJour)} créneau${libres(rdvJour) > 1 ? 'x' : ''} libre${libres(rdvJour) > 1 ? 's' : ''} le ${rdvLib(rdvJour)}.`;
+    $r('rdvJours').querySelectorAll('[data-jour]').forEach(b => b.onclick = () => { rdvJour = b.dataset.jour; rdvAfficher(); $r('rdvHeures').querySelector('button:not([disabled])')?.focus(); });
+    $r('rdvHeures').querySelectorAll('[data-heure]').forEach(b => b.onclick = () => {
+      rdvChoisi = { date: rdvJour, heure: b.dataset.heure };
+      $r('rdvResume').textContent = rdvLib(rdvChoisi.date, rdvChoisi.heure).replace(/^./, m => m.toUpperCase());
+      $r('rdvErreur').classList.add('hidden'); rdvVue('form'); $r('rNom').focus();
+    });
+  }
+  function rdvOuvrir() {
+    if (new URLSearchParams(location.search).get('annuler')) return;
+    if ($r('rdvOk').classList.contains('hidden') && rdvForm.classList.contains('hidden')) rdvVue('choix');
+    rdvCharger();
+  }
+  rdvForm.querySelectorAll('input[required]').forEach((c, k) => c.addEventListener('input', () => {
+    rdvForm.querySelectorAll('.rerr')[k].classList.add('hidden'); c.removeAttribute('aria-invalid'); c.classList.remove('border-red-500');
+  }));
+  $r('rdvChanger').onclick = () => { rdvVue('choix'); rdvAfficher(); };
+  $r('rdvAutre').onclick = () => { rdvVue('choix'); rdvCharger(true); };
+  rdvForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = rdvForm, champs = [f.nom, f.tel, f.email];
+    const ok = [!!f.nom.value.trim(), /^[0-9+\s.()-]{8,30}$/.test(f.tel.value.trim()), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())];
+    const errs = f.querySelectorAll('.rerr');
+    champs.forEach((c, k) => { errs[k].classList.toggle('hidden', ok[k]); c.setAttribute('aria-invalid', !ok[k]); c.classList.toggle('border-red-500', !ok[k]); });
+    if (!ok.every(Boolean)) { champs[ok.indexOf(false)].focus(); return; }
+    const btn = $r('rdvEnvoyer'), err = $r('rdvErreur');
+    btn.disabled = true; btn.textContent = 'Réservation en cours…'; err.classList.add('hidden');
+    try {
+      const res = await rdvApi('rdvReserver', { ...rdvChoisi, nom: f.nom.value, tel: f.tel.value, email: f.email.value, motif: f.motif.value, site: f.site.value });
+      if (!res.ok) {
+        err.textContent = res.erreur || 'La réservation a échoué.'; err.classList.remove('hidden');
+        if (res.recharger) { rdvCharger(true); err.innerHTML += ' <button type="button" class="underline" id="rdvRetour">Voir les créneaux</button>'; $r('rdvRetour').onclick = () => rdvVue('choix'); }
+        return;
+      }
+      $r('rdvOkTexte').textContent = `Le pasteur vous attend le ${rdvLib(rdvChoisi.date, rdvChoisi.heure)}, aux locaux Studios 7 (29 rue Élisée Reclus). `
+        + (res.mail === false ? "L'e-mail de confirmation n'a pas pu partir : notez bien la date, le secrétariat a été prévenu." : `Une confirmation vient d'être envoyée à ${f.email.value.trim()}, avec un lien pour annuler si besoin.`);
+      f.reset(); rdvVue('ok'); $r('rdvOk').focus(); rdvChargement = null;
+      stat('clic', 'RDV réservé');
+    } catch (x) { err.innerHTML = rdvSecours; err.classList.remove('hidden'); }
+    finally { btn.disabled = false; btn.textContent = 'Confirmer le rendez-vous'; }
+  });
+  // Lien « Annuler ce rendez-vous » reçu par e-mail : ?annuler=<jeton>#contact
+  (function rdvAnnulation() {
+    const jeton = new URLSearchParams(location.search).get('annuler');
+    if (!jeton) return;
+    const texte = $r('rdvAnnulTexte'), boutons = $r('rdvAnnulBoutons');
+    const fini = () => { history.replaceState(null, '', location.pathname + '#contact'); };
+    setType('rdv'); rdvVue('annul');
+    setTimeout(() => document.getElementById('contact').scrollIntoView(), 300);
+    rdvApi('rdvAnnuler', { jeton }).then(res => {
+      if (!res.ok) { texte.textContent = res.erreur; fini(); return; }
+      if (res.statut !== 'Confirmé') { texte.textContent = `Le rendez-vous du ${res.libelle} est déjà annulé.`; fini(); return; }
+      if (res.passe) { texte.textContent = `Le rendez-vous du ${res.libelle} est déjà passé.`; fini(); return; }
+      texte.innerHTML = `Voulez-vous vraiment annuler votre rendez-vous du <b class="text-navy">${res.libelle}</b>&nbsp;?`; boutons.classList.remove('hidden');
+      $r('rdvAnnulNon').onclick = () => { fini(); rdvVue('choix'); rdvCharger(); };
+      $r('rdvAnnulOui').onclick = async () => {
+        boutons.classList.add('hidden'); texte.textContent = 'Annulation…';
+        try {
+          const r2 = await rdvApi('rdvAnnuler', { jeton, confirmer: true });
+          texte.textContent = r2.ok ? 'Votre rendez-vous est annulé, le secrétariat a été prévenu. Vous pouvez en choisir un autre ci-dessous quand vous voulez.' : r2.erreur;
+          fini(); rdvChargement = null;
+          if (r2.ok) { $r('rdvChoix').classList.remove('hidden'); rdvCharger(true); }
+        } catch (x) { texte.innerHTML = rdvSecours; }
+      };
+    }).catch(() => { texte.innerHTML = rdvSecours; });
+  })();
 
   // ==== COPIE DE L'IBAN ====
   function copyRIB(text, b) {

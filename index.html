@@ -770,7 +770,7 @@ tailwind.config = { theme: { extend: {
       <a href="mailto:rh.icc.saintetienne@gmail.com" class="mt-2 block text-xs text-white/85 hover:text-sage break-all">rh.icc.saintetienne@gmail.com</a>
     </div>
   </div>
-  <p class="border-t border-white/10 text-center text-xs text-white/50 py-5" style="padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))">© <span id="year"></span> ICC Saint-Étienne. Tous droits réservés. <a href="mentions-legales.html" class="ml-2 underline hover:text-sage">Mentions légales</a> · <a href="mentions-legales.html#confidentialite" class="underline hover:text-sage">Confidentialité</a><a id="adminLink" target="_blank" rel="noopener" class="hidden ml-3 text-white/40 hover:text-sage underline underline-offset-2">Espace admin</a></p>
+  <p class="border-t border-white/10 text-center text-xs text-white/50 py-5" style="padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))">© <span id="year"></span> ICC Saint-Étienne. Tous droits réservés. <a href="mentions-legales.html" class="ml-2 underline hover:text-sage">Mentions légales</a> · <a href="mentions-legales.html#confidentialite" class="underline hover:text-sage">Confidentialité</a></p>
 </footer>
 
 <script>
@@ -1368,7 +1368,6 @@ tailwind.config = { theme: { extend: {
   }
 
   async function loadSheet() {
-    const a = document.getElementById('adminLink'); a.href = 'admin.html'; a.classList.remove('hidden');
     if (SHEET.photos) {
       try { appliquerPhotos(await getCSV(SHEET.photos)); }
       catch (e) { console.warn('Onglet Photos indisponible', e); }

@@ -11,6 +11,7 @@
  *   RDV_EMAIL  : adresse qui reçoit chaque réservation (par défaut celle du secrétariat ci-dessous)
  *   RDV_AGENDA : identifiant de l'agenda Google où ajouter les RDV (par défaut : l'agenda du
  *                compte propriétaire du script ; voir rdvAgenda_ plus bas)
+ *   RDV_SITE   : adresse du site dans les e-mails (lien d'annulation), utile pour une version d'essai
  *
  * Données personnelles : l'onglet « RDV » n'est PAS publié sur le web. Les lignes sont effacées
  * automatiquement 1 an après la date du rendez-vous (déclencheur quotidien rdvQuotidien).
@@ -131,6 +132,7 @@ function rdvTexte_(v, max) {
   return /^[=+\-@]/.test(t) ? "'" + t : t;   // jamais de formule dans le tableau
 }
 const rdvEsc_ = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rdvSite_ = () => PropertiesService.getScriptProperties().getProperty('RDV_SITE') || RDV_SITE;
 const rdvNotif_ = () => PropertiesService.getScriptProperties().getProperty('RDV_EMAIL') || RDV_EMAIL_DEFAUT;
 
 // ---------- Créneaux libres ----------
@@ -226,7 +228,7 @@ function rdvAnnulerAdmin_(d) {
       subject: 'Votre RDV pastoral du ' + lib + ' est annulé',
       htmlBody: rdvMailHtml_('Rendez-vous annulé', '<p>Bonjour ' + rdvEsc_(r.nom) + ',</p><p>Nous sommes désolés : votre rendez-vous pastoral du <b>' + rdvEsc_(lib) +
         '</b> ne peut pas avoir lieu.</p>' + (mot ? '<p>' + rdvEsc_(mot).replace(/\n/g, '<br>') + '</p>' : '') +
-        '<p>Vous pouvez choisir un autre créneau sur <a href="' + RDV_SITE + '#contact">notre site</a> ou répondre à cet e-mail.</p>')
+        '<p>Vous pouvez choisir un autre créneau sur <a href="' + rdvSite_() + '#contact">notre site</a> ou répondre à cet e-mail.</p>')
     });
   }
 }
@@ -292,7 +294,7 @@ function rdvIcs_(r) {
   return Utilities.newBlob(ics, 'text/calendar', 'rdv-pastoral.ics');
 }
 function rdvMailPersonne_(r) {
-  const lib = rdvLibelle_(r.date, r.heure), lien = RDV_SITE + '?annuler=' + r.jeton + '#contact';
+  const lib = rdvLibelle_(r.date, r.heure), lien = rdvSite_() + '?annuler=' + r.jeton + '#contact';
   MailApp.sendEmail({
     to: r.email, name: 'ICC Saint-Étienne', replyTo: rdvNotif_(),
     subject: 'Votre RDV pastoral : ' + lib,
@@ -304,7 +306,7 @@ function rdvMailPersonne_(r) {
       '<p>Le fichier joint permet de l’ajouter à votre agenda. Vous recevrez un rappel la veille.</p>' +
       '<p>Un empêchement ? <a href="' + lien + '">Annuler ce rendez-vous</a>, ou répondez simplement à cet e-mail.</p>' +
       '<p style="font-size:12px;color:#64748b;margin-top:22px">Vos coordonnées sont lues uniquement par le secrétariat et le pasteur, et effacées un an après le rendez-vous. ' +
-      '<a href="' + RDV_SITE + 'mentions-legales.html#confidentialite">Vos droits</a></p>')
+      '<a href="' + rdvSite_() + 'mentions-legales.html#confidentialite">Vos droits</a></p>')
   });
 }
 function rdvMailSecretariat_(r, sujet) {
@@ -331,7 +333,7 @@ function rdvQuotidien() {
         to: r.email, name: 'ICC Saint-Étienne', replyTo: rdvNotif_(),
         subject: 'Rappel : RDV pastoral demain à ' + r.heure.replace(':', 'h'),
         htmlBody: rdvMailHtml_('Rappel de votre rendez-vous', '<p>Bonjour ' + rdvEsc_(r.nom.replace(/^'/, '')) + ',</p><p>Nous vous attendons <b>' +
-          rdvEsc_(rdvLibelle_(r.date, r.heure)) + '</b>.<br>' + rdvEsc_(RDV_LIEU) + '</p><p>Un empêchement ? <a href="' + RDV_SITE + '?annuler=' + r.jeton +
+          rdvEsc_(rdvLibelle_(r.date, r.heure)) + '</b>.<br>' + rdvEsc_(RDV_LIEU) + '</p><p>Un empêchement ? <a href="' + rdvSite_() + '?annuler=' + r.jeton +
           '#contact">Annuler ce rendez-vous</a>.</p>')
       });
     } catch (e) { console.error('Rappel : ' + e); }

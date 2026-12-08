@@ -35,9 +35,6 @@ tailwind.config = { theme: { extend: {
   }
 }}};
 </script>
-<!-- Calendly -->
-<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
-<script src="https://assets.calendly.com/assets/external/widget.js" async></script>
 <style>
   html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
   body { background:#fff; color:#334155; overflow-x:hidden; }
@@ -671,6 +668,7 @@ tailwind.config = { theme: { extend: {
             <p class="err hidden text-sm text-red-700 mt-1">Écrivez quelques mots avant d'envoyer.</p>
           </div>
           <button type="submit" id="sendLabel" class="shine min-h-[48px] bg-navy hover:bg-slate9 text-white font-bold px-8 rounded-full transition-colors">Envoyer ma question</button>
+          <p class="text-xs text-slate-500 leading-relaxed">Le site ne conserve pas votre message : il s'ouvre dans votre messagerie et vous l'envoyez vous-même à l'église. Il est lu par le secrétariat (ou l'équipe EJP pour les questions EJP). <a href="mentions-legales.html#confidentialite" class="underline font-semibold text-pine hover:text-navy">Données personnelles et vos droits</a></p>
         </form>
 
         <div id="calendlyContainer" role="tabpanel" class="hidden mt-6">
@@ -678,7 +676,8 @@ tailwind.config = { theme: { extend: {
             <p class="font-bold text-navy text-sm">Prise de rendez-vous en ligne</p>
             <p class="text-sm text-slate-600 mt-1">Sélectionnez une date et un créneau pour réserver votre entretien pastoral.</p>
           </div>
-          <div class="calendly-inline-widget w-full rounded-xl overflow-hidden" data-url="https://calendly.com/rdvberger-icc-saintetienne/nouvelle-reunion" style="min-width:300px;height:680px;"></div>
+          <div id="calendlyWidget" class="w-full rounded-xl overflow-hidden" data-url="https://calendly.com/rdvberger-icc-saintetienne/nouvelle-reunion" style="min-width:300px;height:680px;"></div>
+          <p class="mt-3 text-xs text-slate-500">La prise de rendez-vous utilise le service Calendly, chargé seulement à l'ouverture de cet onglet. <a href="mentions-legales.html#confidentialite" class="underline font-semibold text-pine hover:text-navy">En savoir plus</a></p>
         </div>
 
         <div id="confirm" class="hidden mt-6 rounded-2xl bg-tint border-l-4 border-pine p-6" role="status" aria-live="polite" tabindex="-1">
@@ -762,7 +761,7 @@ tailwind.config = { theme: { extend: {
       <a href="mailto:rh.icc.saintetienne@gmail.com" class="mt-2 block text-xs text-white/85 hover:text-sage break-all">rh.icc.saintetienne@gmail.com</a>
     </div>
   </div>
-  <p class="border-t border-white/10 text-center text-xs text-white/50 py-5" style="padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))">© <span id="year"></span> ICC Saint-Étienne. Tous droits réservés.<a id="adminLink" target="_blank" rel="noopener" class="hidden ml-3 text-white/40 hover:text-sage underline underline-offset-2">Espace admin</a></p>
+  <p class="border-t border-white/10 text-center text-xs text-white/50 py-5" style="padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))">© <span id="year"></span> ICC Saint-Étienne. Tous droits réservés. <a href="mentions-legales.html" class="ml-2 underline hover:text-sage">Mentions légales</a> · <a href="mentions-legales.html#confidentialite" class="underline hover:text-sage">Confidentialité</a><a id="adminLink" target="_blank" rel="noopener" class="hidden ml-3 text-white/40 hover:text-sage underline underline-offset-2">Espace admin</a></p>
 </footer>
 
 <script>
@@ -1177,16 +1176,29 @@ tailwind.config = { theme: { extend: {
   const calendlyContainer = document.getElementById('calendlyContainer'), typeNote = document.getElementById('typeNote');
   let type = 'question';
   const TEXTS = {
-    question: { label:"Votre question générale ou demande d'intégration d'une FI", send:"Envoyer ma question à l'ICC", note:"Votre message sera transmis directement à l'équipe pastorale de ICC Saint-Étienne (rh.icc.saintetienne@gmail.com).", title:'Merci, votre message est prêt.', body:'Notre équipe vous répondra avec joie dans les meilleurs délais.' },
+    question: { label:"Votre question générale ou demande d'intégration d'une FI", send:"Envoyer ma question à l'ICC", note:"Votre message sera lu par le secrétariat d'ICC Saint-Étienne (rh.icc.saintetienne@gmail.com).", title:'Merci, votre message est prêt.', body:'Notre équipe vous répondra avec joie dans les meilleurs délais.' },
     question_ejp: { label:"Votre question générale ou demande d'intégration d'une FIJ", send:"Envoyer ma question à l'EJP", note:"Votre message sera transmis directement à l'équipe pastorale de EJP Saint-Étienne (mji.iccsaintetienne@gmail.com).", title:'Votre question EJP est prête.', body:"L'équipe EJP prendra contact avec vous très rapidement." },
-    priere: { label:'Votre sujet de prière', send:'Envoyer ma demande de prière', note:"Votre sujet de prière est strictement confidentiel et porté par notre équipe d'intercession (rh.icc.saintetienne@gmail.com).", title:'Votre demande de prière est prête.', body:'Nous prions avec foi pour votre situation.' },
+    priere: { label:'Votre sujet de prière', send:'Envoyer ma demande de prière', note:"Votre sujet de prière est strictement confidentiel : il est lu uniquement par le secrétariat d'ICC Saint-Étienne (rh.icc.saintetienne@gmail.com) et, si besoin, par le pasteur.", title:'Votre demande de prière est prête.', body:'Nous prions avec foi pour votre situation.' },
     rdv: { label:'', send:'', note:'', title:'', body:'' }
   };
+  // Calendly n'est chargé qu'à l'ouverture de l'onglet « RDV pastoral » (pas de cookie avant)
+  let calendlyLoaded = false;
+  function loadCalendly() {
+    if (calendlyLoaded) return; calendlyLoaded = true;
+    const box = document.getElementById('calendlyWidget');
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://assets.calendly.com/assets/external/widget.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://assets.calendly.com/assets/external/widget.js'; js.async = true;
+    js.onload = () => window.Calendly && Calendly.initInlineWidget({ url: box.dataset.url, parentElement: box });
+    js.onerror = () => { calendlyLoaded = false; };
+    document.head.appendChild(js);
+  }
   function setType(t) {
     type = t; const c = TEXTS[t];
     tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.type === t));
     if (t === 'rdv') {
       form.classList.add('hidden'); confirmBox.classList.add('hidden'); calendlyContainer.classList.remove('hidden');
+      loadCalendly();
     } else {
       calendlyContainer.classList.add('hidden'); confirmBox.classList.add('hidden'); form.classList.remove('hidden');
       document.getElementById('msgLabel').textContent = c.label + ' *';

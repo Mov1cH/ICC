@@ -9,8 +9,9 @@
  *
  * Propriétés du script facultatives (Paramètres du projet → Propriétés du script) :
  *   RDV_EMAIL  : adresse qui reçoit chaque réservation (par défaut celle du secrétariat ci-dessous)
- *   RDV_AGENDA : identifiant de l'agenda Google où ajouter les RDV (par défaut : l'agenda du
- *                compte propriétaire du script ; voir rdvAgenda_ plus bas)
+ *   RDV_AGENDA : identifiant de l'agenda Google où créer les rendez-vous (par défaut : l'agenda du
+ *                compte propriétaire du script). La personne et RDV_EMAIL y sont invités, donc le
+ *                rendez-vous apparaît aussi dans leur agenda Google.
  *   RDV_SITE   : adresse du site dans les e-mails (lien d'annulation), utile pour une version d'essai
  *
  * Données personnelles : l'onglet « RDV » n'est PAS publié sur le web. Les lignes sont effacées
@@ -264,13 +265,15 @@ function rdvAgenda_() {
 }
 function rdvAgendaAjouter_(r) {
   const debut = rdvInstant_(r.date, r.heure), fin = new Date(debut.getTime() + RDV_DUREE * 60000);
-  // La personne est invitée : le rendez-vous apparaît aussi dans son agenda Google (sans e-mail d'invitation
-  // en plus de la confirmation ; pour les autres agendas, le fichier .ics est joint à la confirmation).
+  // La personne et le secrétariat (RDV_EMAIL) sont invités : le rendez-vous apparaît aussi dans leur agenda
+  // Google, sans e-mail d'invitation en plus (pour les autres agendas, un fichier .ics est joint à la confirmation).
+  const invites = [r.email, rdvNotif_()].filter((x, i, t) => x && t.indexOf(x) === i).join(',');
   const ev = rdvAgenda_().createEvent('Rendez-vous pastoral – ' + r.nom.replace(/^'/, ''), debut, fin, {
-    location: RDV_LIEU, guests: r.email, sendInvites: false,
+    location: RDV_LIEU, guests: invites, sendInvites: false,
     description: 'Téléphone : ' + r.tel + '\nE-mail : ' + r.email + (r.motif ? '\nMotif : ' + r.motif.replace(/^'/, '') : '') + '\n\nRéservé sur le site.'
   });
   ev.addPopupReminder(60);
+  ev.setGuestsCanSeeOtherGuests(false);
   const ligne = rdvLignes_().find(x => x.jeton === r.jeton);
   if (ligne) rdvFeuille_().getRange(ligne.ligne, RDV_C.agenda + 1).setValue(ev.getId());
 }

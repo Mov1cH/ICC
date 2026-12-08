@@ -1,7 +1,7 @@
 /**
  * ICC Saint-Étienne — prise de rendez-vous pastoral (remplace Calendly)
  * À coller dans le MÊME projet Apps Script que stats-visites.gs et admin.gs.
- * Le site (onglet « RDV pastoral ») et la page admin appellent ce code via la web app.
+ * Le site (onglet « Rendez-vous pastoral ») et la page admin appellent ce code via la web app.
  *
  * Installation (une fois) : exécuter « installerRdv » dans l'éditeur et accepter les autorisations
  * (Gmail pour les e-mails, Agenda pour l'agenda du secrétariat). Puis redéployer :
@@ -179,7 +179,7 @@ function rdvReserver_(d) {
   try { rdvAgendaAjouter_(r); } catch (e) { console.error('Agenda : ' + e); }
   let mail = true;
   try { rdvMailPersonne_(r); } catch (e) { mail = false; console.error('E-mail personne : ' + e); }
-  try { rdvMailSecretariat_(r, 'Nouveau RDV pastoral'); } catch (e) { console.error('E-mail secrétariat : ' + e); }
+  try { rdvMailSecretariat_(r, 'Nouveau rendez-vous pastoral'); } catch (e) { console.error('E-mail secrétariat : ' + e); }
   return { ok: true, date: date, heure: heure, mail: mail };
 }
 
@@ -200,7 +200,7 @@ function rdvAnnuler_(d) {
     SpreadsheetApp.flush();
     infos.statut = 'Annulé par la personne';
     try { rdvAgendaRetirer_(r); } catch (e) { console.error('Agenda : ' + e); }
-    try { rdvMailSecretariat_(r, 'RDV pastoral annulé'); } catch (e) { console.error('E-mail : ' + e); }
+    try { rdvMailSecretariat_(r, 'Rendez-vous pastoral annulé'); } catch (e) { console.error('E-mail : ' + e); }
     return infos;
   } finally { verrou.releaseLock(); }
 }
@@ -225,7 +225,7 @@ function rdvAnnulerAdmin_(d) {
     const lib = rdvLibelle_(r.date, r.heure), mot = rdvTexte_(d.message, 500);
     MailApp.sendEmail({
       to: r.email, name: 'ICC Saint-Étienne', replyTo: rdvNotif_(),
-      subject: 'Votre RDV pastoral du ' + lib + ' est annulé',
+      subject: 'Votre rendez-vous pastoral du ' + lib + ' est annulé',
       htmlBody: rdvMailHtml_('Rendez-vous annulé', '<p>Bonjour ' + rdvEsc_(r.nom) + ',</p><p>Nous sommes désolés : votre rendez-vous pastoral du <b>' + rdvEsc_(lib) +
         '</b> ne peut pas avoir lieu.</p>' + (mot ? '<p>' + rdvEsc_(mot).replace(/\n/g, '<br>') + '</p>' : '') +
         '<p>Vous pouvez choisir un autre créneau sur <a href="' + rdvSite_() + '#contact">notre site</a> ou répondre à cet e-mail.</p>')
@@ -264,8 +264,10 @@ function rdvAgenda_() {
 }
 function rdvAgendaAjouter_(r) {
   const debut = rdvInstant_(r.date, r.heure), fin = new Date(debut.getTime() + RDV_DUREE * 60000);
-  const ev = rdvAgenda_().createEvent('RDV pastoral – ' + r.nom.replace(/^'/, ''), debut, fin, {
-    location: RDV_LIEU,
+  // La personne est invitée : le rendez-vous apparaît aussi dans son agenda Google (sans e-mail d'invitation
+  // en plus de la confirmation ; pour les autres agendas, le fichier .ics est joint à la confirmation).
+  const ev = rdvAgenda_().createEvent('Rendez-vous pastoral – ' + r.nom.replace(/^'/, ''), debut, fin, {
+    location: RDV_LIEU, guests: r.email, sendInvites: false,
     description: 'Téléphone : ' + r.tel + '\nE-mail : ' + r.email + (r.motif ? '\nMotif : ' + r.motif.replace(/^'/, '') : '') + '\n\nRéservé sur le site.'
   });
   ev.addPopupReminder(60);
@@ -290,20 +292,20 @@ function rdvIcs_(r) {
   const u = x => Utilities.formatDate(x, 'UTC', "yyyyMMdd'T'HHmmss'Z'");
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ICC Saint-Etienne//RDV pastoral//FR', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:' + r.jeton.slice(0, 24) + '@icc-saint-etienne', 'DTSTAMP:' + u(new Date()), 'DTSTART:' + u(debut), 'DTEND:' + u(fin),
-    'SUMMARY:RDV pastoral – ICC Saint-Étienne', 'LOCATION:' + RDV_LIEU.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'SUMMARY:Rendez-vous pastoral – ICC Saint-Étienne', 'LOCATION:' + RDV_LIEU.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   return Utilities.newBlob(ics, 'text/calendar', 'rdv-pastoral.ics');
 }
 function rdvMailPersonne_(r) {
   const lib = rdvLibelle_(r.date, r.heure), lien = rdvSite_() + '?annuler=' + r.jeton + '#contact';
   MailApp.sendEmail({
     to: r.email, name: 'ICC Saint-Étienne', replyTo: rdvNotif_(),
-    subject: 'Votre RDV pastoral : ' + lib,
+    subject: 'Votre rendez-vous pastoral : ' + lib,
     attachments: [rdvIcs_(r)],
     htmlBody: rdvMailHtml_('Rendez-vous confirmé',
       '<p>Bonjour ' + rdvEsc_(r.nom.replace(/^'/, '')) + ',</p>' +
       '<p>Votre rendez-vous avec le pasteur est bien noté :</p>' +
       '<p style="background:#EDF3EF;border-left:4px solid #2A6A51;padding:12px 14px;border-radius:8px"><b>' + rdvEsc_(lib) + '</b> (' + RDV_DUREE + ' min)<br>' + rdvEsc_(RDV_LIEU) + '</p>' +
-      '<p>Le fichier joint permet de l’ajouter à votre agenda. Vous recevrez un rappel la veille.</p>' +
+      '<p>Si vous utilisez Google Agenda, le rendez-vous y est déjà ajouté. Sinon, ouvrez le fichier joint pour l’ajouter à votre agenda. Vous recevrez un rappel la veille.</p>' +
       '<p>Un empêchement ? <a href="' + lien + '">Annuler ce rendez-vous</a>, ou répondez simplement à cet e-mail.</p>' +
       '<p style="font-size:12px;color:#64748b;margin-top:22px">Vos coordonnées sont lues uniquement par le secrétariat et le pasteur, et effacées un an après le rendez-vous. ' +
       '<a href="' + rdvSite_() + 'mentions-legales.html#confidentialite">Vos droits</a></p>')
@@ -320,7 +322,7 @@ function rdvMailSecretariat_(r, sujet) {
       '<tr><td style="color:#64748b;padding-right:12px">Téléphone</td><td>' + rdvEsc_(r.tel) + '</td></tr>' +
       '<tr><td style="color:#64748b;padding-right:12px">E-mail</td><td>' + rdvEsc_(r.email) + '</td></tr>' +
       (r.motif ? '<tr><td style="color:#64748b;padding-right:12px;vertical-align:top">Motif</td><td>' + rdvEsc_(r.motif.replace(/^'/, '')).replace(/\n/g, '<br>') + '</td></tr>' : '') +
-      '</table><p style="font-size:13px;color:#64748b">Tous les RDV : onglet « RDV » du tableau ou page admin du site.</p>')
+      '</table><p style="font-size:13px;color:#64748b">Tous les rendez-vous : onglet « RDV » du tableau ou page admin du site.</p>')
   });
 }
 
@@ -331,7 +333,7 @@ function rdvQuotidien() {
     try {
       MailApp.sendEmail({
         to: r.email, name: 'ICC Saint-Étienne', replyTo: rdvNotif_(),
-        subject: 'Rappel : RDV pastoral demain à ' + r.heure.replace(':', 'h'),
+        subject: 'Rappel : rendez-vous pastoral demain à ' + r.heure.replace(':', 'h'),
         htmlBody: rdvMailHtml_('Rappel de votre rendez-vous', '<p>Bonjour ' + rdvEsc_(r.nom.replace(/^'/, '')) + ',</p><p>Nous vous attendons <b>' +
           rdvEsc_(rdvLibelle_(r.date, r.heure)) + '</b>.<br>' + rdvEsc_(RDV_LIEU) + '</p><p>Un empêchement ? <a href="' + rdvSite_() + '?annuler=' + r.jeton +
           '#contact">Annuler ce rendez-vous</a>.</p>')

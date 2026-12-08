@@ -125,7 +125,7 @@ tailwind.config = { theme: { extend: {
       <li><a class="navlink px-3 py-2 rounded-full hover:bg-white/10 transition-colors" href="#predications">Médias</a></li>
       <li><a class="navlink px-3 py-2 rounded-full hover:bg-white/10 transition-colors" href="#dons">Dons</a></li>
       <li><a class="navlink px-3 py-2 rounded-full hover:bg-white/10 transition-colors" href="#avis">Avis</a></li>
-      <li><a class="navlink px-3 py-2 rounded-full hover:bg-white/10 transition-colors" href="#contact">Contact & RDV</a></li>
+      <li><a class="navlink px-3 py-2 rounded-full hover:bg-white/10 transition-colors" href="#contact">Contact & rendez-vous</a></li>
       <li class="ml-3"><a href="#premiere-fois" class="shine inline-flex items-center gap-2 bg-gold hover:bg-goldd text-navy font-bold px-5 py-2.5 rounded-full transition-colors shadow-lg shadow-gold/20">Je viens dimanche
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
     </ul>
@@ -142,7 +142,7 @@ tailwind.config = { theme: { extend: {
       <li><a class="block py-3.5 border-b border-white/10" href="#predications">Médias & Messages</a></li>
       <li><a class="block py-3.5 border-b border-white/10" href="#dons">Dons</a></li>
       <li><a class="block py-3.5 border-b border-white/10" href="#avis">Avis</a></li>
-      <li><a class="block py-3.5 border-b border-white/10" href="#contact">Contact & RDV</a></li>
+      <li><a class="block py-3.5 border-b border-white/10" href="#contact">Contact & rendez-vous</a></li>
       <li><a href="#premiere-fois" class="mt-5 block text-center bg-gold text-navy font-bold px-6 py-3.5 rounded-full">Je viens dimanche</a></li>
     </ul>
   </div>
@@ -634,7 +634,7 @@ tailwind.config = { theme: { extend: {
 <section id="contact" class="py-24 md:py-32 bg-mist">
   <div class="max-w-6xl mx-auto px-5 grid lg:grid-cols-12 gap-12">
     <div class="lg:col-span-4">
-      <p class="reveal text-sm font-bold uppercase tracking-wider text-pine">Contact & RDV</p>
+      <p class="reveal text-sm font-bold uppercase tracking-wider text-pine">Contact & rendez-vous</p>
       <h2 class="reveal mt-3 text-4xl md:text-5xl font-extrabold text-navy tracking-tight" style="--d:60ms">Échanger <span class="accent text-pine text-[1.12em]">avec nous.</span></h2>
       <p class="reveal mt-5 text-slate-600 leading-relaxed" style="--d:120ms">Une question, un sujet de prière, l'envie de rejoindre une FI ou besoin d'un échange avec le pasteur ? Choisissez votre demande.</p>
       <ul class="reveal mt-8 space-y-3 text-sm" style="--d:180ms">
@@ -649,7 +649,7 @@ tailwind.config = { theme: { extend: {
           <button role="tab" id="tab-q" aria-selected="true" aria-controls="form" data-type="question" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Question ICC</button>
           <button role="tab" id="tab-ejp" aria-selected="false" aria-controls="form" data-type="question_ejp" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Question EJP</button>
           <button role="tab" id="tab-p" aria-selected="false" aria-controls="form" data-type="priere" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Sujet de prière</button>
-          <button role="tab" id="tab-rdv" aria-selected="false" aria-controls="rdvBox" data-type="rdv" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">RDV pastoral</button>
+          <button role="tab" id="tab-rdv" aria-selected="false" aria-controls="rdvBox" data-type="rdv" class="tab ctab min-h-[44px] px-3 rounded-xl font-semibold text-sm text-navy transition-all">Rendez-vous pastoral</button>
         </div>
 
         <form id="form" role="tabpanel" class="mt-6 space-y-5" novalidate>
@@ -820,7 +820,7 @@ tailwind.config = { theme: { extend: {
     <div>
       <p class="font-bold text-sage">Contact & pasteur</p>
       <p class="mt-3 text-sm text-white/70">Besoin d'un rendez-vous ou d'un conseil ?</p>
-      <a href="#contact" class="mt-3 block text-sm text-gold hover:text-goldd font-semibold">→ Prendre RDV ou rejoindre une FI</a>
+      <a href="#contact" class="mt-3 block text-sm text-gold hover:text-goldd font-semibold">→ Prendre rendez-vous ou rejoindre une FI</a>
       <a href="mailto:rh.icc.saintetienne@gmail.com" class="mt-2 block text-xs text-white/85 hover:text-sage break-all">rh.icc.saintetienne@gmail.com</a>
     </div>
   </div>
@@ -1316,7 +1316,7 @@ tailwind.config = { theme: { extend: {
     $r('rdvChoix').classList.toggle('hidden', v !== 'choix'); rdvForm.classList.toggle('hidden', v !== 'form');
     $r('rdvOk').classList.toggle('hidden', v !== 'ok'); $r('rdvAnnul').classList.toggle('hidden', v !== 'annul');
   }
-  const rdvSecours = 'Le service de rendez-vous ne répond pas. Réessayez dans un instant, ou écrivez au secrétariat : <a class="underline font-semibold text-pine" href="mailto:rh.icc.saintetienne@gmail.com?subject=Demande%20de%20RDV%20pastoral">rh.icc.saintetienne@gmail.com</a>.';
+  const rdvSecours = 'Le service de rendez-vous ne répond pas. Réessayez dans un instant, ou écrivez au secrétariat : <a class="underline font-semibold text-pine" href="mailto:rh.icc.saintetienne@gmail.com?subject=Demande%20de%20rendez-vous%20pastoral">rh.icc.saintetienne@gmail.com</a>.';
   function rdvCharger(force) {
     if (rdvChargement && !force) return rdvChargement;
     $r('rdvEtat').innerHTML = '<span class="inline-block w-4 h-4 mr-2 align-[-3px] border-2 border-pine border-r-transparent rounded-full animate-spin"></span>Chargement des créneaux…';
@@ -1380,7 +1380,7 @@ tailwind.config = { theme: { extend: {
       $r('rdvOkTexte').textContent = `Le pasteur vous attend le ${rdvLib(rdvChoisi.date, rdvChoisi.heure)}, aux locaux Studios 7 (29 rue Élisée Reclus). `
         + (res.mail === false ? "L'e-mail de confirmation n'a pas pu partir : notez bien la date, le secrétariat a été prévenu." : `Une confirmation vient d'être envoyée à ${f.email.value.trim()}, avec un lien pour annuler si besoin.`);
       f.reset(); rdvVue('ok'); $r('rdvOk').focus(); rdvChargement = null;
-      stat('clic', 'RDV réservé');
+      stat('clic', 'Rendez-vous réservé');
     } catch (x) { err.innerHTML = rdvSecours; err.classList.remove('hidden'); }
     finally { btn.disabled = false; btn.textContent = 'Confirmer le rendez-vous'; }
   });
@@ -1597,7 +1597,7 @@ tailwind.config = { theme: { extend: {
       : /maps\.app|maps\.google/.test(href) ? (/q=ICC/.test(href) ? 'Avis Google' : 'Itinéraire')
       : (el.getAttribute('onclick') || '').includes('copyRIB') ? 'Copier IBAN'
       : el.matches('.vcard, #videoBox, .local-video-box') ? 'Vidéo'
-      : el.dataset.type === 'rdv' ? 'RDV pastoral (ouvert)'
+      : el.dataset.type === 'rdv' ? 'Rendez-vous pastoral (ouvert)'
       : el.matches('.ev-zoom') ? 'Affiche agrandie'
       : el.dataset.social ? 'Réseau : ' + el.dataset.social
       : /^mailto:/.test(href) ? 'E-mail'
